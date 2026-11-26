@@ -1,0 +1,30 @@
+# CLAUDE.md: Today
+
+A private daily hub PWA, built 26 Nov 2026 as v1 of the "Today hub" from the owner's 2027 goals plan.
+It holds only the life layer that no other app tracks: the two daily habits, music practice minutes,
+weekly items (kids' block, Sunday hour), the "What starts when" schedule, and the three goals with
+quarterly status. Family Coach, Investor Coach and The Rebuild keep their own jobs: on iOS each
+home-screen app has its own storage, so this app cannot read theirs.
+
+Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + icons. No build step, no dependencies.
+
+## Privacy: the repo is public (GitHub Pages on a free plan)
+- No names, school, work project names, logs or personal data in this repo. Defaults are generic;
+  the owner rewords items, goals and starts on the phone.
+- Data lives in localStorage `th_data`; GitHub backup config (incl. token) in `th_gh`, never in backups.
+- On iOS, deleting the home-screen icon deletes the data. Never advise a reinstall without
+  backup → second copy → restore → verify.
+
+## Conventions
+1. Bump both markers on every release: `const BUILD = 'vN'` in index.html and `const CACHE = 'th-vN'` in sw.js.
+2. Parse-check after every edit:
+   `node -e "const fs=require('fs');new Function(fs.readFileSync('index.html','utf8').match(/<script>([\s\S]*)<\/script>/)[1]);console.log('parse OK')"`
+3. Preview at phone width before shipping (launch config `today-hub`, port 8768). Clear test data afterwards.
+4. Data shape: `days[YYYY-MM-DD][itemId] = true|false|minutes|null`, `weeks[mondayDate][itemId] = date|null`,
+   `starts[] = {id, wk(monday), t, done(date|'')}`, `goals[] = {id, area, t, small, q:{q1..q4}}`,
+   `notes[checkinDate]`, `gone{id: date}` (tombstones), `daily[]/weekly[]` item lists.
+5. Merge never drops data and the phone wins per field: cleared values are stored as `null` (not deleted)
+   and deletions leave a `gone` tombstone, so a backup can't resurrect them. A fresh install (`fresh: true`)
+   takes a restore wholesale.
+6. Colours are CSS tokens with a dark-mode override; never hard-code colours in markup.
+7. Keep the daily part under a minute. Don't add daily items lightly; past systems failed from complexity.

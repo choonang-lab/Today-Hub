@@ -1,0 +1,15 @@
+{
+  "name": "Today",
+  "short_name": "Today",
+  "description": "A private daily hub: two habits, music practice, the weekly kids' block, this week's starts and three goals.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F2EC",
+  "theme_color": "#A8562A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
