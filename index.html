@@ -24,6 +24,7 @@ main{max-width:560px;margin:0 auto;padding:12px 16px 24px}
 .hero{padding:10px 2px 6px}
 .eyebrow{font-size:13px;color:var(--mute);letter-spacing:.02em}
 .title{font-size:28px;font-weight:800;margin:2px 0 0;line-height:1.15}
+.mm{margin-top:10px;font-size:14px;color:var(--mute);font-style:italic;cursor:pointer}
 .pill{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;border:0;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;margin:12px 0}
 .ch{font-weight:800;font-size:17px;margin-bottom:2px}
@@ -94,7 +95,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v1';
+const BUILD = 'v2';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -157,6 +158,7 @@ function blank() {
     ],
     checkins: ['2027-03-27', '2027-06-26', '2027-09-25', '2027-12-18'],
     notes: {}, gone: {},
+    people: [], mm: { on: true, age: 18 }, mmHide: '',
     docUrl: '',
     savedAt: null, lastBackup: null
   };
@@ -185,6 +187,30 @@ function nextCheckin() { const t = todayStr(); return D.checkins.find((c) => c >
 function daysUntil(s) { return Math.round((pd(s) - pd(todayStr())) / 86400000); }
 function quarterOf(c) { return 'q' + (D.checkins.indexOf(c) + 1); }
 
+/* ---------- Time line: a quiet reminder that weeks are limited ---------- */
+function countDay(from, to, dow) { let n = 0, d = pd(from); const end = pd(to); while (d.getDay() !== dow) d.setDate(d.getDate() + 1); while (d < end) { n++; d.setDate(d.getDate() + 7); } return n; }
+function countJune(from, to) { let n = 0; const a = pd(from), b = pd(to); for (let y = a.getFullYear(); y <= b.getFullYear(); y++) { const j = new Date(y, 5, 15); if (j >= a && j < b) n++; } return n; }
+function mmLines() {
+  const t = todayStr(), age = Number(D.mm.age) || 18, lines = [];
+  (D.people || []).forEach((p) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.born || '')) return;
+    const b = pd(p.born), until = ds(new Date(b.getFullYear() + age, b.getMonth(), b.getDate()));
+    if (until <= t) return;
+    const w = countDay(t, until, 6), su = countJune(t, until);
+    lines.push('About ' + w.toLocaleString('en-GB') + ' weekends before ' + p.label + ' turns ' + age);
+    if (su > 0) lines.push(su + ' summer' + (su === 1 ? '' : 's') + ' left before ' + p.label + ' turns ' + age);
+  });
+  const y = new Date().getFullYear(), ye = countDay(t, (y + 1) + '-01-01', 6);
+  if (ye > 0) lines.push(ye + ' weekend' + (ye === 1 ? '' : 's') + ' left in ' + y);
+  lines.push('About 4,000 weeks in a life. This is one of them.');
+  return lines;
+}
+function mmLine() {
+  if (!D.mm.on || D.mmHide === todayStr()) return '';
+  const L = mmLines(), i = Math.floor(pd(todayStr()) / 86400000) % L.length;
+  return '<div class="mm" data-act="mmhide" title="Tap to hide for today">' + esc(L[(i + L.length) % L.length]) + '</div>';
+}
+
 /* ---------- Views ---------- */
 let tab = localStorage.getItem(TABKEY) || 'today';
 function render() {
@@ -209,7 +235,7 @@ function dotsFor(item) {
 function vToday() {
   const t = todayStr(), m = monday(t), rec = D.days[t] || {};
   let h = '<div class="hero"><div class="eyebrow">' + esc(nice(t)) + '</div><div class="title">Today</div>' +
-    '<button class="pill" data-act="theme" title="Your word for the year">' + esc(D.theme || 'Pick a word') + '</button></div>';
+    '<button class="pill" data-act="theme" title="Your word for the year">' + esc(D.theme || 'Pick a word') + '</button>' + mmLine() + '</div>';
 
   h += '<div class="card"><div class="ch">Daily</div><div class="cs">One tap each. Under a minute.</div>';
   D.daily.forEach((it) => {
@@ -328,6 +354,13 @@ function vMore() {
   h += '<div class="card"><div class="ch">Weekly items</div>';
   D.weekly.forEach((it) => { h += '<div class="item"><span class="ct">' + esc(it.t) + (it.sub ? '<br><span class="rs">' + esc(it.sub) + '</span>' : '') + '</span><button class="mini" data-act="iedit" data-list="weekly" data-id="' + it.id + '">Edit</button><button class="mini" data-act="idel" data-list="weekly" data-id="' + it.id + '">Remove</button></div>'; });
   h += '<div class="actions"><button class="btn ghost" data-act="iadd" data-list="weekly">Add a weekly item</button></div></div>';
+  h += '<div class="card"><div class="ch">Time line</div><div class="cs">One quiet line under the date, rotating daily. Tap it to hide it for the day.</div>' +
+    '<div class="ctl"><button class="seg acc' + (D.mm.on ? ' on' : '') + '" data-act="mmon" data-v="1">Show</button><button class="seg acc' + (!D.mm.on ? ' on' : '') + '" data-act="mmon" data-v="0">Hide</button></div>' +
+    '<div class="rs" style="margin-top:10px">People to count down to age ' + esc(D.mm.age) + ' (birth dates stay on this phone)</div>';
+  (D.people || []).forEach((p) => { h += '<div class="item"><span class="ct">' + esc(p.label) + '<br><span class="rs">Born ' + esc(p.born) + '</span></span><button class="mini" data-act="pedit" data-id="' + p.id + '">Edit</button><button class="mini" data-act="pdel" data-id="' + p.id + '">Remove</button></div>'; });
+  h += '<div class="actions"><button class="btn ghost" data-act="padd">Add a person</button><button class="btn ghost" data-act="mmage">Change the age</button></div>';
+  if (D.mm.on) h += '<div class="rs" style="margin-top:10px">Lines in rotation:<br>' + mmLines().map((l) => '\u00b7 ' + esc(l)).join('<br>') + '</div>';
+  h += '</div>';
   h += '<div class="card"><div class="ch">Goals doc link</div><div class="small">Paste the link to your goals doc to open it from the Goals tab. It stays on this phone.</div>' +
     '<input type="url" id="docurl" placeholder="https://…" value="' + esc(D.docUrl) + '"><div class="actions"><button class="btn" data-act="docsave">Save link</button></div></div>';
   h += '<div class="card"><div class="ch">Backup</div><div class="small">Your entries live only on this phone. Deleting the home-screen icon deletes them. ' + (lb ? 'Last backup: ' + esc(nice(lb.at.slice(0, 10))) + ' (' + (lb.how === 'github' ? 'GitHub' : 'file') + ').' : 'No backup yet.') + '</div>' +
@@ -423,6 +456,18 @@ document.addEventListener('click', async (e) => {
     if (!confirm('Remove “' + it.t + '”? Its past ticks stay in your backup.')) return;
     D[list] = D[list].filter((x) => x.id !== id); D.gone[id] = todayStr(); save(); render(); return;
   }
+  if (a === 'mmhide') { D.mmHide = t; save(); render(); toast('Hidden for today'); return; }
+  if (a === 'mmon') { D.mm.on = el.dataset.v === '1'; if (D.mm.on) D.mmHide = ''; save(); render(); return; }
+  if (a === 'mmage') { const n = ask('Count down to which age?', D.mm.age); if (n === null) return; const v = Math.round(Number(n)); if (!(v > 0 && v < 120)) { toast('Enter an age, e.g. 18'); return; } D.mm.age = v; save(); render(); return; }
+  if (a === 'padd' || a === 'pedit') {
+    const p = a === 'pedit' ? findIn('people', id) : null;
+    const lb = ask('How should the line refer to them? (e.g. "your daughter")', p ? p.label : ''); if (!lb) return;
+    const bd = ask('Birth date (YYYY-MM-DD)', p ? p.born : ''); if (bd === null) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(bd) || isNaN(pd(bd))) { toast('Use YYYY-MM-DD'); return; }
+    if (p) { p.label = lb; p.born = bd; } else { D.people = D.people || []; D.people.push({ id: uid(), label: lb, born: bd }); }
+    save(); render(); return;
+  }
+  if (a === 'pdel') { const p = findIn('people', id); if (!p || !confirm('Remove ' + p.label + '?')) return; D.people = D.people.filter((x) => x.id !== id); D.gone[id] = t; save(); render(); return; }
   if (a === 'docsave') { D.docUrl = ($('#docurl').value || '').trim(); save(); toast('Saved'); return; }
   if (a === 'savefile') { await saveFile(); return; }
   if (a === 'ghsave') {
@@ -533,7 +578,7 @@ function mergeIn(inc, quiet) {
   for (const s in inc.days) { if (!D.days[s]) added++; D.days[s] = deepFill(D.days[s], inc.days[s]); }
   D.weeks = deepFill(D.weeks || {}, inc.weeks || {});
   D.notes = deepFill(D.notes || {}, inc.notes || {});
-  ['daily', 'weekly', 'starts', 'goals'].forEach((k) => { D[k] = unionById(D[k], inc[k]); });
+  ['daily', 'weekly', 'starts', 'goals', 'people'].forEach((k) => { D[k] = unionById(D[k], inc[k]); });
   if (!D.theme && inc.theme) D.theme = inc.theme;
   if (!D.docUrl && inc.docUrl) D.docUrl = inc.docUrl;
   if (quiet) persist(); else save();

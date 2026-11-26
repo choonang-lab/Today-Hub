@@ -22,7 +22,10 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
 3. Preview at phone width before shipping (launch config `today-hub`, port 8768). Clear test data afterwards.
 4. Data shape: `days[YYYY-MM-DD][itemId] = true|false|minutes|null`, `weeks[mondayDate][itemId] = date|null`,
    `starts[] = {id, wk(monday), t, done(date|'')}`, `goals[] = {id, area, t, small, q:{q1..q4}}`,
-   `notes[checkinDate]`, `gone{id: date}` (tombstones), `daily[]/weekly[]` item lists.
+   `notes[checkinDate]`, `gone{id: date}` (tombstones), `daily[]/weekly[]` item lists,
+   `people[] = {id, label, born}` + `mm = {on, age}` + `mmHide(date)` for the time line (v2): one quiet
+   rotating line under the date (weekends/summers before each person turns `age`, weekends left this year,
+   "about 4,000 weeks"). Tap hides it for the day. Birth dates live only on the phone.
 5. Merge never drops data and the phone wins per field: cleared values are stored as `null` (not deleted)
    and deletions leave a `gone` tombstone, so a backup can't resurrect them. A fresh install (`fresh: true`)
    takes a restore wholesale.
