@@ -95,7 +95,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v2';
+const BUILD = 'v3';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -159,6 +159,18 @@ function blank() {
     checkins: ['2027-03-27', '2027-06-26', '2027-09-25', '2027-12-18'],
     notes: {}, gone: {},
     people: [], mm: { on: true, age: 18 }, mmHide: '',
+    lines: [
+      'Presence over pace. When the work stops, the connection begins.',
+      'Guard the sanctuary: phones away, total presence with the kids.',
+      'Own your posture: spine tall, chin level, screen at eye level.',
+      'Recovery is training. Swelling worse this morning? Floor only today.',
+      'Strict and patient: no kipping, no rushing the comeback.',
+      'Best hours to the work that matters. Email waits for its slot.',
+      'Over-communicate expectations, check-ins and timelines.',
+      'Follow my own rules. The alerts do the watching.',
+      'Fewer, deeper: one book, one song, one change at a time.',
+      'Systems over struggle. If a step slips, make it smaller.'
+    ],
     docUrl: '',
     savedAt: null, lastBackup: null
   };
@@ -205,9 +217,11 @@ function mmLines() {
   lines.push('About 4,000 weeks in a life. This is one of them.');
   return lines;
 }
+function allLines() { return (D.mm.on ? mmLines() : []).concat((D.lines || []).filter((l) => l && l.trim())); }
 function mmLine() {
-  if (!D.mm.on || D.mmHide === todayStr()) return '';
-  const L = mmLines(), i = Math.floor(pd(todayStr()) / 86400000) % L.length;
+  if (D.mmHide === todayStr()) return '';
+  const L = allLines(); if (!L.length) return '';
+  const i = Math.floor(pd(todayStr()) / 86400000) % L.length;
   return '<div class="mm" data-act="mmhide" title="Tap to hide for today">' + esc(L[(i + L.length) % L.length]) + '</div>';
 }
 
@@ -361,6 +375,10 @@ function vMore() {
   h += '<div class="actions"><button class="btn ghost" data-act="padd">Add a person</button><button class="btn ghost" data-act="mmage">Change the age</button></div>';
   if (D.mm.on) h += '<div class="rs" style="margin-top:10px">Lines in rotation:<br>' + mmLines().map((l) => '\u00b7 ' + esc(l)).join('<br>') + '</div>';
   h += '</div>';
+  h += '<div class="card"><div class="ch">My lines</div><div class="cs">Your own reminders, one per line. One line a day rotates under your word, mixed with the time line. No notifications.</div>' +
+    '<textarea id="mylines" rows="6" placeholder="One line per row">' + esc((D.lines || []).join('\n')) + '</textarea>' +
+    '<div class="actions"><button class="btn" data-act="linessave">Save lines</button></div>' +
+    '<div class="rs" style="margin-top:8px">' + (D.lines || []).length + ' of your lines' + (D.mm.on ? ' + ' + mmLines().length + ' time lines' : '') + ' in rotation.</div></div>';
   h += '<div class="card"><div class="ch">Goals doc link</div><div class="small">Paste the link to your goals doc to open it from the Goals tab. It stays on this phone.</div>' +
     '<input type="url" id="docurl" placeholder="https://…" value="' + esc(D.docUrl) + '"><div class="actions"><button class="btn" data-act="docsave">Save link</button></div></div>';
   h += '<div class="card"><div class="ch">Backup</div><div class="small">Your entries live only on this phone. Deleting the home-screen icon deletes them. ' + (lb ? 'Last backup: ' + esc(nice(lb.at.slice(0, 10))) + ' (' + (lb.how === 'github' ? 'GitHub' : 'file') + ').' : 'No backup yet.') + '</div>' +
@@ -468,6 +486,7 @@ document.addEventListener('click', async (e) => {
     save(); render(); return;
   }
   if (a === 'pdel') { const p = findIn('people', id); if (!p || !confirm('Remove ' + p.label + '?')) return; D.people = D.people.filter((x) => x.id !== id); D.gone[id] = t; save(); render(); return; }
+  if (a === 'linessave') { D.lines = ($('#mylines').value || '').split('\n').map((l) => l.trim()).filter(Boolean); D.mmHide = ''; save(); render(); toast(D.lines.length + ' line' + (D.lines.length === 1 ? '' : 's') + ' saved'); return; }
   if (a === 'docsave') { D.docUrl = ($('#docurl').value || '').trim(); save(); toast('Saved'); return; }
   if (a === 'savefile') { await saveFile(); return; }
   if (a === 'ghsave') {
@@ -581,6 +600,7 @@ function mergeIn(inc, quiet) {
   ['daily', 'weekly', 'starts', 'goals', 'people'].forEach((k) => { D[k] = unionById(D[k], inc[k]); });
   if (!D.theme && inc.theme) D.theme = inc.theme;
   if (!D.docUrl && inc.docUrl) D.docUrl = inc.docUrl;
+  if ((!D.lines || !D.lines.length) && Array.isArray(inc.lines) && inc.lines.length) D.lines = inc.lines;
   if (quiet) persist(); else save();
   return added;
 }
