@@ -30,4 +30,7 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    and deletions leave a `gone` tombstone, so a backup can't resurrect them. A fresh install (`fresh: true`)
    takes a restore wholesale.
 6. Colours are CSS tokens with a dark-mode override; never hard-code colours in markup.
-7. Keep the daily part under a minute. Don't add daily items lightly; past systems failed from complexity.
+7. To put a new item on the owner's phone, add it to `ADDS` in index.html (v5+). `applyAdds()` runs once per
+   item id per phone, records `seeded[id]`, and never re-adds an item the owner deleted (`gone` tombstone).
+   Changing `blank()` alone only reaches fresh installs.
+8. Keep the daily part under a minute. Don't add daily items lightly; past systems failed from complexity.

@@ -96,7 +96,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v4';
+const BUILD = 'v5';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -187,7 +187,24 @@ function load() {
   try { const r = localStorage.getItem(KEY); if (r) return fill(JSON.parse(r), blank()); } catch (e) {}
   return blank();
 }
+/* One-time additions shipped with a release (v5+). Each runs once per phone: if the owner
+   deletes the item later, the gone tombstone and the seeded flag keep it deleted. */
+const ADDS = [
+  { v: 'v5', list: 'daily', item: { id: 'commute', t: 'Commute & gym: ears, not attention', sub: 'Train: podcast, or ear training 2×/wk · Lifting: music only, phone away', kind: 'yn' } }
+];
+function applyAdds() {
+  D.seeded = D.seeded || {};
+  let changed = false;
+  ADDS.forEach((a) => {
+    const id = a.item.id;
+    if (D.seeded[id]) return;
+    if (!D.gone[id] && !D[a.list].some((x) => x.id === id)) D[a.list].push(Object.assign({}, a.item));
+    D.seeded[id] = todayStr(); changed = true;
+  });
+  if (changed) persist();
+}
 let D = load();
+applyAdds();
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('Could not save on this phone'); } }
 function save() { D.fresh = false; D.savedAt = new Date().toISOString(); persist(); markDirty(); }
 
@@ -595,6 +612,7 @@ function mergeIn(inc, quiet) {
   if (D.fresh) { D = fill(inc, blank()); D.fresh = false; if (quiet) persist(); else save(); return Object.keys(D.days).length; }
   let added = 0;
   D.gone = Object.assign({}, inc.gone || {}, D.gone || {});
+  D.seeded = Object.assign({}, inc.seeded || {}, D.seeded || {});
   for (const s in inc.days) { if (!D.days[s]) added++; D.days[s] = deepFill(D.days[s], inc.days[s]); }
   D.weeks = deepFill(D.weeks || {}, inc.weeks || {});
   D.notes = deepFill(D.notes || {}, inc.notes || {});
