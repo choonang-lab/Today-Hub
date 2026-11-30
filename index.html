@@ -96,7 +96,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v7';
+const BUILD = 'v8';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -191,11 +191,12 @@ function load() {
    ADDS (v5+): add an item unless the owner deleted it (gone tombstone).
    EDITS (v6+): reword an existing item once; later rewording on the phone is kept. */
 const ADDS = [
-  { v: 'v5', list: 'daily', item: { id: 'commute', t: 'Commute & gym: ears, not attention', sub: 'Train: podcast, or ear training 2×/wk · Lifting: music only, phone away', kind: 'yn' } }
+  { v: 'v5', list: 'daily', item: { id: 'commute', t: 'Commute & gym: one thing at a time', sub: 'Train: read, listen or ear-train · Lifting: music only, phone away · Late train home: wind down', kind: 'yn' } }
 ];
 const EDITS = [
   { key: 'v6-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:00', sub: 'Last night · late-work nights: by 00:00' } },
   { key: 'v6-s1', list: 'starts', id: 's1', set: { t: 'Phone charges off the bed' } },
+  { key: 'v8-commute', list: 'daily', id: 'commute', set: { t: 'Commute & gym: one thing at a time', sub: 'Train: read, listen or ear-train · Lifting: music only, phone away · Late train home: wind down' } },
   { key: 'v7-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30' } }
 ];
 function applyAdds() {
