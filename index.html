@@ -96,7 +96,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v6';
+const BUILD = 'v7';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -142,7 +142,7 @@ function blank() {
     v: 1, fresh: true,
     theme: 'Present',
     daily: [
-      { id: 'phone', t: 'Phone off the bed, lights out by 23:00', sub: 'Last night · late-work nights: by 00:00', kind: 'yn' },
+      { id: 'phone', t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30', kind: 'yn' },
       { id: 'prices', t: 'Prices checked once, after breakfast', sub: 'Never on waking', kind: 'yn' },
       { id: 'music', t: 'Guitar practice', sub: 'Aim: 3 times a week', kind: 'min', target: 3 }
     ],
@@ -195,7 +195,8 @@ const ADDS = [
 ];
 const EDITS = [
   { key: 'v6-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:00', sub: 'Last night · late-work nights: by 00:00' } },
-  { key: 'v6-s1', list: 'starts', id: 's1', set: { t: 'Phone charges off the bed' } }
+  { key: 'v6-s1', list: 'starts', id: 's1', set: { t: 'Phone charges off the bed' } },
+  { key: 'v7-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30' } }
 ];
 function applyAdds() {
   D.seeded = D.seeded || {};
