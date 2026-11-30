@@ -33,4 +33,5 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
 7. To put a new item on the owner's phone, add it to `ADDS` in index.html (v5+). `applyAdds()` runs once per
    item id per phone, records `seeded[id]`, and never re-adds an item the owner deleted (`gone` tombstone).
    Changing `blank()` alone only reaches fresh installs.
+   To reword an existing item once, add to `EDITS` (v6+), keyed `vN-name` in `seeded`.
 8. Keep the daily part under a minute. Don't add daily items lightly; past systems failed from complexity.

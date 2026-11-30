@@ -96,7 +96,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v5';
+const BUILD = 'v6';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -114,7 +114,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 /* ---------- Defaults (generic; edit on the phone) ---------- */
 const SEED_STARTS = [
   ['2026-11-30', 'Start the December book: one short chapter a day'],
-  ['2026-11-30', 'Phone charges outside the bedroom; 10-min worry list before bed'],
+  ['2026-11-30', 'Phone charges off the bed'],
   ['2026-11-30', 'Create the "Listening ideas 2027" note'],
   ['2026-12-07', 'Review Step 0: recall January to November'],
   ['2026-12-21', 'Year-end review sittings (27–30 Dec)'],
@@ -142,7 +142,7 @@ function blank() {
     v: 1, fresh: true,
     theme: 'Present',
     daily: [
-      { id: 'phone', t: 'Phone slept outside the bedroom, lights out on time', sub: 'Last night', kind: 'yn' },
+      { id: 'phone', t: 'Phone off the bed, lights out by 23:00', sub: 'Last night · late-work nights: by 00:00', kind: 'yn' },
       { id: 'prices', t: 'Prices checked once, after breakfast', sub: 'Never on waking', kind: 'yn' },
       { id: 'music', t: 'Guitar practice', sub: 'Aim: 3 times a week', kind: 'min', target: 3 }
     ],
@@ -187,14 +187,25 @@ function load() {
   try { const r = localStorage.getItem(KEY); if (r) return fill(JSON.parse(r), blank()); } catch (e) {}
   return blank();
 }
-/* One-time additions shipped with a release (v5+). Each runs once per phone: if the owner
-   deletes the item later, the gone tombstone and the seeded flag keep it deleted. */
+/* One-time changes shipped with a release. Each runs once per phone, keyed in D.seeded.
+   ADDS (v5+): add an item unless the owner deleted it (gone tombstone).
+   EDITS (v6+): reword an existing item once; later rewording on the phone is kept. */
 const ADDS = [
   { v: 'v5', list: 'daily', item: { id: 'commute', t: 'Commute & gym: ears, not attention', sub: 'Train: podcast, or ear training 2×/wk · Lifting: music only, phone away', kind: 'yn' } }
+];
+const EDITS = [
+  { key: 'v6-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:00', sub: 'Last night · late-work nights: by 00:00' } },
+  { key: 'v6-s1', list: 'starts', id: 's1', set: { t: 'Phone charges off the bed' } }
 ];
 function applyAdds() {
   D.seeded = D.seeded || {};
   let changed = false;
+  EDITS.forEach((e) => {
+    if (D.seeded[e.key]) return;
+    const it = (D[e.list] || []).find((x) => x.id === e.id);
+    if (it) Object.assign(it, e.set);
+    D.seeded[e.key] = todayStr(); changed = true;
+  });
   ADDS.forEach((a) => {
     const id = a.item.id;
     if (D.seeded[id]) return;
