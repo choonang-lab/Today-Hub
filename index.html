@@ -104,7 +104,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v12';
+const BUILD = 'v13';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -156,7 +156,7 @@ function blank() {
     ],
     weekly: [
       { id: 'kids', t: 'Phone-free block with the kids', sub: 'Smallest version: one hour' },
-      { id: 'sunday', t: 'Sunday hour', sub: 'Sort listening ideas (act on one), alerts that fired, next week’s starts' }
+      { id: 'sunday', t: 'Sunday hour', sub: 'Rebuild logs to Claude · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' }
     ],
     days: {}, weeks: {},
     starts: SEED_STARTS.map((s, i) => ({ id: 's' + i, wk: s[0], t: s[1], done: '' })),
@@ -206,6 +206,7 @@ const EDITS = [
   { key: 'v6-s1', list: 'starts', id: 's1', set: { t: 'Phone charges off the bed' } },
   { key: 'v11-s2', list: 'starts', id: 's2', set: { t: 'Listening ideas: Action Button voice memo, sorted on Sunday' } },
   { key: 'v8-commute', list: 'daily', id: 'commute', set: { t: 'Commute & gym: one thing at a time', sub: 'Train: read, listen or ear-train · Lifting: music only, phone away · Late train home: wind down' } },
+  { key: 'v13-sunday', list: 'weekly', id: 'sunday', set: { sub: 'Rebuild logs to Claude · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } },
   { key: 'v12-commute', list: 'daily', id: 'commute', set: { days: [1, 2, 3, 4] } },
   { key: 'v7-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30' } }
 ];
