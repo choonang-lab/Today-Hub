@@ -35,3 +35,5 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    Changing `blank()` alone only reaches fresh installs.
    To reword an existing item once, add to `EDITS` (v6+), keyed `vN-name` in `seeded`.
 8. Keep the daily part under a minute. Don't add daily items lightly; past systems failed from complexity.
+9. v14 (Dec 2026): one item per app (The Rebuild, Investor Coach, Harmony, Guitar Trainer, Biotech Gym,
+   Family Coach) as a front-door experiment; the owner reviews whether it is sustainable at the year-end review.
