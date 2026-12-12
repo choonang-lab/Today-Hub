@@ -229,7 +229,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v19';
+const BUILD = 'v20';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -358,7 +358,8 @@ const EDITS = [
   ] } }
 ];
 /* v15: one-time removals (the item moves into another one) and a one-time reorder of This week. */
-const REMOVES = [{ key: 'v15-fcoach', list: 'weekly', id: 'fcoach' }];
+const REMOVES = [{ key: 'v15-fcoach', list: 'weekly', id: 'fcoach' },
+  { key: 'v20-rebuild', list: 'daily', id: 'rebuild' }]; // v20: the Training card shows The Rebuild's session; past ticks stay in D.days
 const ORDERS = [{ key: 'v15-order', list: 'weekly', ids: ['kids', 'biogym', 'sunday'] }];
 function applyAdds() {
   D.seeded = D.seeded || {};

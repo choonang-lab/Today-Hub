@@ -46,3 +46,4 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    `hyrox-prep-data/todo.json` (The Rebuild writes it after each backup; its full backup is ~1.4 MB, too big to read on open),
    Investing reads `todo` inside `investor-coach-data/investor-coach.json`. Caches `th_rb`, `th_ic` (not backed up). Each card
    only shows a list whose `day` is today; otherwise it asks to open that app once.
+13. v20 (12 Dec 2026): the Daily item 'Rebuild: today’s session logged' is removed once (REMOVES `v20-rebuild`, tombstoned in `gone`), because the Training card shows the same thing. Its past ticks stay in `D.days`.
