@@ -53,6 +53,7 @@ main{max-width:560px;margin:0 auto;padding:12px 16px 24px}
 .d{width:12px;height:12px;border-radius:50%;background:var(--dot);flex:none}
 .d.g{background:var(--good)}.d.b{background:var(--bad)}.d.x{background:transparent;border:1px dashed var(--line)}.d.t{outline:2px solid var(--accent);outline-offset:1px}
 .dots .n{margin-left:6px}
+.wd{display:flex;gap:4px;flex:none;margin-top:6px}.wd .d{width:8px;height:8px}.wd .d.t{outline-width:1.5px}
 .check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
 .check:first-of-type{border-top:0}
 .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);flex:none;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--on-accent)}
@@ -104,7 +105,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v14';
+const BUILD = 'v15';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -215,8 +216,12 @@ const EDITS = [
   { key: 'v12-commute', list: 'daily', id: 'commute', set: { days: [1, 2, 3, 4] } },
   { key: 'v7-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30' } },
   { key: 'v14-music', list: 'daily', id: 'music', set: { t: 'Guitar Trainer: 10 min', sub: 'Aim: 3 times a week' } },
-  { key: 'v14-sunday', list: 'weekly', id: 'sunday', set: { sub: 'To Claude: Rebuild logs, Screen Time weekly total, how heavy the apps felt 1–5 · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } }
+  { key: 'v14-sunday', list: 'weekly', id: 'sunday', set: { sub: 'To Claude: Rebuild logs, Screen Time weekly total, how heavy the apps felt 1–5 · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } },
+  { key: 'v15-sunday', list: 'weekly', id: 'sunday', set: { sub: 'Family Coach check-in · to Claude: Screen Time total, how heavy the apps felt 1–5 · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } }
 ];
+/* v15: one-time removals (the item moves into another one) and a one-time reorder of This week. */
+const REMOVES = [{ key: 'v15-fcoach', list: 'weekly', id: 'fcoach' }];
+const ORDERS = [{ key: 'v15-order', list: 'weekly', ids: ['kids', 'biogym', 'sunday'] }];
 function applyAdds() {
   D.seeded = D.seeded || {};
   let changed = false;
@@ -231,6 +236,17 @@ function applyAdds() {
     if (D.seeded[id]) return;
     if (!D.gone[id] && !D[a.list].some((x) => x.id === id)) D[a.list].push(Object.assign({}, a.item));
     D.seeded[id] = todayStr(); changed = true;
+  });
+  REMOVES.forEach((r) => {
+    if (D.seeded[r.key]) return;
+    D[r.list] = (D[r.list] || []).filter((x) => x.id !== r.id);
+    D.gone[r.id] = todayStr(); D.seeded[r.key] = todayStr(); changed = true;
+  });
+  ORDERS.forEach((o) => {
+    if (D.seeded[o.key]) return;
+    const rank = (x) => { const i = o.ids.indexOf(x.id); return i < 0 ? 99 : i; };
+    D[o.list] = (D[o.list] || []).slice().sort((a, b) => rank(a) - rank(b));
+    D.seeded[o.key] = todayStr(); changed = true;
   });
   if (changed) persist();
 }
@@ -342,9 +358,9 @@ function vToday() {
   h += '<div class="card"><div class="ch">This week</div><div class="cs">' + esc(short(m)) + ' – ' + esc(short(addDays(m, 6))) + '</div>';
   D.weekly.forEach((it) => {
     const done = !!wr[it.id];
-    h += '<div class="check' + (done ? ' done' : '') + '" data-act="week" data-id="' + it.id + '"><span class="box">' + (done ? '✓' : '') + '</span><span class="ct"><span class="rl">' + esc(it.t) + '</span>' + (it.sub ? '<br><span class="rs">' + esc(it.sub) + '</span>' : '') + '</span></div>';
+    h += '<div class="check' + (done ? ' done' : '') + '" data-act="week" data-id="' + it.id + '"><span class="box">' + (done ? '✓' : '') + '</span><span class="ct"><span class="rl">' + esc(it.t) + '</span>' + (it.sub ? '<br><span class="rs">' + esc(it.sub) + '</span>' : '') + '</span>' + weekDots(it, m) + '</div>';
   });
-  h += weekDots() + '</div>';
+  h += '</div>';
 
   const mine = D.starts.filter((s) => !s.done && s.wk <= m).sort((a, b) => a.wk < b.wk ? -1 : 1);
   h += '<div class="card"><div class="ch">Starts this week</div>';
@@ -357,14 +373,11 @@ function vToday() {
 
   return h + '<div class="build">Today · build <span title="build">' + BUILD + '</span></div>';
 }
-function weekDots() {
-  const m = monday(todayStr()); let h = '';
-  D.weekly.forEach((it) => {
-    let row = '', n = 0;
-    for (let i = 3; i >= 0; i--) { const w = addDays(m, -7 * i), d = (D.weeks[w] || {})[it.id]; if (d) n++; row += '<span class="d ' + (d ? 'g' : '') + (i === 0 ? ' t' : '') + '" title="Week of ' + esc(short(w)) + '"></span>'; }
-    h += '<div class="dots">' + row + '<span class="n">' + esc(it.t) + ': ' + n + ' of last 4 weeks</span></div>';
-  });
-  return h;
+/* v15: the last 4 weeks sit on the item's own row (oldest left, this week ringed), not in a second list below. */
+function weekDots(it, m) {
+  let row = '', n = 0;
+  for (let i = 3; i >= 0; i--) { const w = addDays(m, -7 * i), d = (D.weeks[w] || {})[it.id]; if (d) n++; row += '<span class="d ' + (d ? 'g' : '') + (i === 0 ? ' t' : '') + '"></span>'; }
+  return '<span class="wd" title="' + n + ' of the last 4 weeks" aria-label="' + n + ' of the last 4 weeks">' + row + '</span>';
 }
 function upcomingLine(m) {
   const nx = D.starts.filter((s) => !s.done && s.wk > m).sort((a, b) => a.wk < b.wk ? -1 : 1)[0];
