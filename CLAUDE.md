@@ -38,3 +38,7 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
 9. v14 (Dec 2026): one item per app (The Rebuild, Investor Coach, Harmony, Guitar Trainer, Biotech Gym,
    Family Coach) as a front-door experiment; the owner reviews whether it is sustainable at the year-end review.
 10. v16: a weekly item may carry `steps: [[title, detail], ...]`, shown as a closed 'How to do it' list under the row (set by an EDIT; the phone's Edit dialog leaves steps alone).
+11. v17 (12 Dec 2026): a read-only **Parenting** card under Daily shows up to 3 due-now items from Family Coach. It reads
+   `todo` from the private `family-coach-data/family-coach.json` with this app's own token (one token covers the three
+   `-data` repos), caches it in `th_fc` (not backed up), refreshes on open (10-min throttle), and ranks items with the same
+   `dueRank` rules as Family Coach. Ticking stays in Family Coach: a link would open Safari, not the home-screen app.

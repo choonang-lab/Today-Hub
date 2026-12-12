@@ -106,7 +106,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v16';
+const BUILD = 'v17';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -221,6 +221,13 @@ const EDITS = [
   { key: 'v15-sunday', list: 'weekly', id: 'sunday', set: { sub: 'Family Coach check-in · to Claude: Screen Time total, how heavy the apps felt 1–5 · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } },
   { key: 'v16-sunday', list: 'weekly', id: 'sunday', set: { sub: 'About 45 min, after Sunday lunch. Five steps below.', steps: [
     ['Family Coach check-in', '10–15 min. Screen time, pack days, rules, one win each. Week plan with your daughter: look back first, then she writes 3 items.'],
+    ['One message to Claude', 'Screen Time weekly total · how heavy the apps felt (1–5) · “sleep week”.'],
+    ['Listening ideas', '5 min. Voice Memos → keepers into the note → delete the memos. Act on one this week.'],
+    ['Map next week', '10 min, in order: fixed points (RO1, trips, kids’ events) → free evening to the kids’ block → gym days, easy day after a late RO1 night → time with your wife; Dad and siblings if due → 3 priorities, each given a day in Things → prep (packing, gifts, forms).'],
+    ['Check Starts', '1 min. Anything new starting that needs a slot?']
+  ] } },
+  { key: 'v17-sunday', list: 'weekly', id: 'sunday', set: { steps: [
+    ['Family Coach check-in, with your wife', '10 min together; the ratings are the talk. Habits held, pack days, one win each, then agree one change. Week plan with your daughter: look back first, then she writes 3 items.'],
     ['One message to Claude', 'Screen Time weekly total · how heavy the apps felt (1–5) · “sleep week”.'],
     ['Listening ideas', '5 min. Voice Memos → keepers into the note → delete the memos. Act on one this week.'],
     ['Map next week', '10 min, in order: fixed points (RO1, trips, kids’ events) → free evening to the kids’ block → gym days, easy day after a late RO1 night → time with your wife; Dad and siblings if due → 3 priorities, each given a day in Things → prep (packing, gifts, forms).'],
@@ -362,6 +369,8 @@ function vToday() {
   });
   h += '</div>';
 
+  h += vParenting(t);
+
   const wr = D.weeks[m] || {};
   h += '<div class="card"><div class="ch">This week</div><div class="cs">' + esc(short(m)) + ' – ' + esc(short(addDays(m, 6))) + '</div>';
   D.weekly.forEach((it) => {
@@ -382,6 +391,53 @@ function vToday() {
 
   return h + '<div class="build">Today · build <span title="build">' + BUILD + '</span></div>';
 }
+/* v17: Family Coach's open checklist, read from its private backup with the same token. Read-only:
+   ticking stays in Family Coach (a link would open Safari, not the home-screen app). */
+const FCKEY = 'th_fc', FC_REPO = 'family-coach-data', FC_PATH = 'family-coach.json';
+const FULLDAY = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+function fcCache() { try { return JSON.parse(localStorage.getItem(FCKEY)) || null; } catch (e) { return null; } }
+let fcBusy = false;
+async function fcFetch(force) {
+  const g = ghCfg(), c = fcCache();
+  if (!g.owner || !g.token || fcBusy || !navigator.onLine) return;
+  if (!force && c && c.got && Date.now() - new Date(c.got).getTime() < 10 * 60000) return;
+  fcBusy = true;
+  try {
+    const r = await fetch('https://api.github.com/repos/' + encodeURIComponent(g.owner) + '/' + FC_REPO + '/contents/' + FC_PATH, { headers: ghHeaders(g), cache: 'no-store' });
+    if (!r.ok) { localStorage.setItem(FCKEY, JSON.stringify(Object.assign({}, c || {}, { got: new Date().toISOString(), err: r.status }))); return; }
+    const j = await r.json(), d = JSON.parse(b64d(j.content));
+    localStorage.setItem(FCKEY, JSON.stringify({ got: new Date().toISOString(), todo: d.todo || null, saved: d.savedAt || '' }));
+    if (tab === 'today') render();
+  } catch (e) { /* offline or blocked: keep the cached list */ } finally { fcBusy = false; }
+}
+function fcDue(it, s) {
+  // same order as Family Coach: 0 due today, 1 overdue, 2 any time this week, 3 weekend (on a weekday), 4 a later named day
+  const w = (it.when || '').toLowerCase(), g = pd(s).getDay(), mi = (g + 6) % 7;
+  if (w.indexOf(FULLDAY[g]) >= 0 || w.indexOf('today') >= 0) return 0;
+  if (w.indexOf('weekend') >= 0) return g === 0 || g === 6 ? 0 : 3;
+  for (let d = 0; d < 7; d++) if (w.indexOf(FULLDAY[d]) >= 0) return (d + 6) % 7 < mi ? 1 : 4;
+  return 2;
+}
+function ago(iso) { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; }
+function vParenting(t) {
+  const c = fcCache(); if (!c) return '';
+  const T = c.todo;
+  let body;
+  if (!T && c.err) body = '<div class="small">Today could not read the Family Coach backup (GitHub ' + c.err + '). The backup token may not cover ' + FC_REPO + '.</div>';
+  else if (!T) body = '<div class="small">Open Family Coach once so it sends its list here.</div>';
+  else {
+    const n = Math.floor(Math.round((pd(t) - pd(T.start)) / 86400000) / 7) + 1;
+    if (n > T.weeks) body = '<div class="small">The six-week checklist has ended. Nothing to tick.</div>';
+    else {
+      const open = (T.items || []).filter((i) => i.n === n), due = open.map((i) => [fcDue(i, t), i]).filter((q) => q[0] <= 2).sort((a, b) => a[0] - b[0]).slice(0, 3).map((q) => q[1]);
+      body = (due.length ? due.map((i) => '<div class="row"><div class="rl" style="font-weight:500">' + esc(i.t) + '</div><div class="rs">' + esc(i.when) + '</div></div>').join('') : '<div class="small">Nothing due right now.</div>') +
+        (open.length > due.length ? '<div class="rs" style="padding-top:6px">' + (open.length - due.length) + ' more later this week</div>' : '');
+    }
+  }
+  return '<div class="card"><div class="ch">Parenting</div><div class="cs">Due now in Family Coach. Tick them there.</div>' + body +
+    '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">' + (c.err ? 'Could not refresh (GitHub ' + c.err + '). ' : '') + (T && T.at ? 'Family Coach sent this ' + ago(T.at) + '.' : '') + '</div></div>';
+}
+
 /* v15: the last 4 weeks sit on the item's own row (oldest left, this week ringed), not in a second list below. */
 function weekDots(it, m) {
   let row = '', n = 0;
@@ -700,7 +756,8 @@ function mergeIn(inc, quiet) {
 
 /* ---------- Start ---------- */
 render();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); fcFetch(); } });
+setTimeout(() => fcFetch(true), 800);
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>
