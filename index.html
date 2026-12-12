@@ -229,7 +229,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v18';
+const BUILD = 'v19';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -493,6 +493,7 @@ function vToday() {
   h += '</div>';
 
   h += vParenting(t);
+  h += vTraining(t) + vInvesting(t);
 
   const wr = D.weeks[m] || {};
   h += '<div class="card"><div class="ch">This week</div><div class="cs">' + esc(short(m)) + ' – ' + esc(short(addDays(m, 6))) + '</div>';
@@ -559,6 +560,52 @@ function vParenting(t) {
   }
   return '<div class="card"><div class="ch">Parenting</div><div class="cs">Due now in Family Coach. Tick them there.</div>' + body +
     '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">' + (c.err ? 'Could not refresh (GitHub ' + c.err + '). ' : '') + (T && T.at ? 'Family Coach sent this ' + ago(T.at) + '.' : '') + '</div></div>';
+}
+
+/* v19: the same read-only idea for The Rebuild (its small todo.json; the full backup is too big to read on every open)
+   and Investor Coach (the todo inside its backup). Ticking stays in those apps. */
+const SRC = { rb: { key: 'th_rb', repo: 'hyrox-prep-data', path: 'todo.json' }, ic: { key: 'th_ic', repo: 'investor-coach-data', path: 'investor-coach.json' } };
+const srcBusy = {};
+function srcCache(id) { try { return JSON.parse(localStorage.getItem(SRC[id].key)) || null; } catch (e) { return null; } }
+async function srcFetch(id, force) {
+  const g = ghCfg(), c = srcCache(id), S = SRC[id];
+  if (!g.owner || !g.token || srcBusy[id] || !navigator.onLine) return;
+  if (!force && c && c.got && Date.now() - new Date(c.got).getTime() < 10 * 60000) return;
+  srcBusy[id] = true;
+  try {
+    const r = await fetch('https://api.github.com/repos/' + encodeURIComponent(g.owner) + '/' + S.repo + '/contents/' + S.path, { headers: ghHeaders(g), cache: 'no-store' });
+    if (!r.ok) { localStorage.setItem(S.key, JSON.stringify(Object.assign({}, c || {}, { got: new Date().toISOString(), err: r.status }))); return; }
+    const j = await r.json(), d = JSON.parse(b64d(j.content));
+    localStorage.setItem(S.key, JSON.stringify({ got: new Date().toISOString(), todo: d.todo || null }));
+    if (tab === 'today') render();
+  } catch (e) { /* offline or blocked: keep the cached list */ } finally { srcBusy[id] = false; }
+}
+function allFetch(force) { fcFetch(force); srcFetch('rb', force); srcFetch('ic', force); }
+function roCard(title, app, c, t, body) {
+  return '<div class="card"><div class="ch">' + title + '</div><div class="cs">Due now in ' + app + '. Tick them there.</div>' + body +
+    '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">' + (c.err ? 'Could not refresh (GitHub ' + c.err + '). ' : '') + (c.todo && c.todo.at ? app + ' sent this ' + ago(c.todo.at) + '.' : '') + '</div></div>';
+}
+function roRows(list) { return list.map((x) => '<div class="row"><div class="rl" style="font-weight:500">' + esc(x.t) + '</div>' + (x.tag ? '<div class="rs">' + esc(x.tag) + '</div>' : '') + '</div>').join(''); }
+function vTraining(t) {
+  const c = srcCache('rb'); if (!c) return '';
+  const T = c.todo; let body;
+  if (!T && c.err) body = '<div class="small">Today could not read The Rebuild list (GitHub ' + c.err + '). The token may not cover hyrox-prep-data.</div>';
+  else if (!T || T.day !== t) body = '<div class="small">Open The Rebuild once today so it sends today&#8217;s session here.</div>';
+  else {
+    const must = T.items.filter((i) => i.must), mustLeft = must.filter((i) => !i.done), rest = T.items.filter((i) => !i.must && !i.done);
+    const open = mustLeft.map((i) => ({ t: i.t, tag: 'Must do' })).concat(rest.map((i) => ({ t: i.t, tag: '' })));
+    body = (must.length ? '<div class="rs" style="padding-bottom:4px">Must do: ' + (must.length - mustLeft.length) + ' of ' + must.length + (mustLeft.length ? '' : '. The day counts.') + '</div>' : '') +
+      (open.length ? roRows(open.slice(0, 4)) + (open.length > 4 ? '<div class="rs" style="padding-top:6px">' + (open.length - 4) + ' more in The Rebuild</div>' : '') : '<div class="small">All done for today.</div>');
+  }
+  return roCard('Training', 'The Rebuild', c, t, body);
+}
+function vInvesting(t) {
+  const c = srcCache('ic'); if (!c) return '';
+  const T = c.todo; let body;
+  if (!T && c.err) body = '<div class="small">Today could not read the Investor Coach backup (GitHub ' + c.err + '). The token may not cover investor-coach-data.</div>';
+  else if (!T || T.day !== t) body = '<div class="small">Open Investor Coach once today so it sends its list here.</div>';
+  else body = T.items.length ? roRows(T.items.slice(0, 4).map((x) => ({ t: x.t, tag: '' }))) + (T.items.length > 4 ? '<div class="rs" style="padding-top:6px">' + (T.items.length - 4) + ' more in Investor Coach</div>' : '') : '<div class="small">Nothing needs attention.</div>';
+  return roCard('Investing', 'Investor Coach', c, t, body);
 }
 
 /* v15: the last 4 weeks sit on the item's own row (oldest left, this week ringed), not in a second list below. */
@@ -879,8 +926,8 @@ function mergeIn(inc, quiet) {
 
 /* ---------- Start ---------- */
 render();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); fcFetch(); } });
-setTimeout(() => fcFetch(true), 800);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); allFetch(); } });
+setTimeout(() => allFetch(true), 800);
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>

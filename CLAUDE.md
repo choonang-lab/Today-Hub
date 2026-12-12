@@ -42,3 +42,7 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    `todo` from the private `family-coach-data/family-coach.json` with this app's own token (one token covers the three
    `-data` repos), caches it in `th_fc` (not backed up), refreshes on open (10-min throttle), and ranks items with the same
    `dueRank` rules as Family Coach. Ticking stays in Family Coach: a link would open Safari, not the home-screen app.
+12. v19 (12 Dec 2026): read-only **Training** and **Investing** cards under Parenting, same pattern as v17. Training reads
+   `hyrox-prep-data/todo.json` (The Rebuild writes it after each backup; its full backup is ~1.4 MB, too big to read on open),
+   Investing reads `todo` inside `investor-coach-data/investor-coach.json`. Caches `th_rb`, `th_ic` (not backed up). Each card
+   only shows a list whose `day` is today; otherwise it asks to open that app once.
