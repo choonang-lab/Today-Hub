@@ -229,7 +229,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v20';
+const BUILD = 'v21';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -276,7 +276,7 @@ function blank() {
     theme: 'Present',
     daily: [
       { id: 'phone', t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30', kind: 'yn' },
-      { id: 'prices', t: 'Prices checked once, after breakfast', sub: 'Never on waking', kind: 'yn' },
+      { id: 'prices', t: 'Prices checked once, after breakfast', sub: 'Never on waking', kind: 'yn', days: [2, 3, 4, 5, 6] },
       { id: 'music', t: 'Guitar practice', sub: 'Aim: 3 times a week', kind: 'min', target: 3 }
     ],
     weekly: [
@@ -338,6 +338,7 @@ const EDITS = [
   { key: 'v8-commute', list: 'daily', id: 'commute', set: { t: 'Commute & gym: one thing at a time', sub: 'Train: read, listen or ear-train · Lifting: music only, phone away · Late train home: wind down' } },
   { key: 'v13-sunday', list: 'weekly', id: 'sunday', set: { sub: 'Rebuild logs to Claude · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } },
   { key: 'v12-commute', list: 'daily', id: 'commute', set: { days: [1, 2, 3, 4] } },
+  { key: 'v21-prices', list: 'daily', id: 'prices', set: { days: [2, 3, 4, 5, 6] } }, // Tue–Sat: no new close on Sun/Mon mornings in Singapore
   { key: 'v7-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30' } },
   { key: 'v14-music', list: 'daily', id: 'music', set: { t: 'Guitar Trainer: 10 min', sub: 'Aim: 3 times a week' } },
   { key: 'v14-sunday', list: 'weekly', id: 'sunday', set: { sub: 'To Claude: Rebuild logs, Screen Time weekly total, how heavy the apps felt 1–5 · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } },
