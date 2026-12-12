@@ -37,3 +37,4 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
 8. Keep the daily part under a minute. Don't add daily items lightly; past systems failed from complexity.
 9. v14 (Dec 2026): one item per app (The Rebuild, Investor Coach, Harmony, Guitar Trainer, Biotech Gym,
    Family Coach) as a front-door experiment; the owner reviews whether it is sustainable at the year-end review.
+10. v16: a weekly item may carry `steps: [[title, detail], ...]`, shown as a closed 'How to do it' list under the row (set by an EDIT; the phone's Edit dialog leaves steps alone).
