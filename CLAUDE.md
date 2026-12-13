@@ -62,3 +62,4 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    minutes, and `week {n, aim, days}`. Caches `th_gt`, `th_vh`. Once a source has sent a list, its manual Daily row
    (`music`, `harmony`) hides and the coach line counts that app's own week. A 404 shows the setup steps (token + the app's
    GitHub backup screen).
+17. v25 (13 Dec 2026): Harmony v60 counts ears-only days toward its goal and sends `week.full` + `week.earsOnly`; the Music card shows a one-line nudge when `earsOnly >= 3`.

@@ -231,7 +231,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v24';
+const BUILD = 'v25';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -622,6 +622,8 @@ function musicPart(id, app, t, m) {
   if (!T && c.err === 404) return h + '<div class="small">Not sending yet. Add ' + SRC[id].repo + ' to your GitHub token, then fill in GitHub backup in ' + app + ' (' + (id === 'gt' ? 'More tab' : '⋯ menu') + ').</div>';
   if (!T && c.err) return h + '<div class="small">Could not read ' + app + ' (GitHub ' + c.err + '). The token may not cover ' + SRC[id].repo + '.</div>';
   if (!T || T.day !== t) return h + '<div class="small">Open ' + app + ' once today so it sends today&#8217;s session here.</div>';
+  /* v25: Harmony counts ears-only days, and quietly tracks them; after 3 practice days in a row of ears only, say so */
+  if (T.week && T.week.earsOnly >= 3) h += '<div class="coach" style="margin:4px 0 6px">Ears only for ' + T.week.earsOnly + ' practice days in a row: add the Voice lesson today.</div>';
   const left = T.items.filter((i) => !i.done);
   if (!left.length) return h + '<div class="small">Done for today.</div>';
   return h + T.items.map((i) => '<div class="row"><div class="rl" style="font-weight:500' + (i.done ? ';color:var(--muted);text-decoration:line-through' : '') + '">' + (i.min ? '<span class="mmin">' + i.min + ' min</span>' : '') + esc(i.t) + '</div>' + (i.sub && !i.done ? '<div class="rs">' + esc(i.sub) + '</div>' : '') + '</div>').join('');
