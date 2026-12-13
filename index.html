@@ -231,7 +231,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v26';
+const BUILD = 'v27';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -369,6 +369,16 @@ const EDITS = [
     ['The Rebuild: “Sunday log”', '5 min. Send it to the Rebuild session; read the table (what you did, next week’s tweak). It builds next week’s program.'],
     ['Map next week, with Claude', '10 min. Send Claude your Outlook week + RO1 nights. Claude drafts the week: fixed points (RO1, leave, kids’ events) → kids’ free evening and Friday afternoon → gym days from the program, easy after a late RO1 → time with your wife; Dad and siblings if due → 3 priorities, each a day in Things → prep. You fix it; it lands in the Plan calendar. Day plans then set the times.'],
     ['Check Starts', '1 min. Anything new starting that needs a slot?']
+  ] } },
+  /* v27 (13 Dec 2026, owner asked): fuller review in an hour. Kids' pack review added (feeds the midweek build); sleep week made its own step. */
+  { key: 'v27-sunday', list: 'weekly', id: 'sunday', set: { sub: 'About 1 hour, after Sunday lunch. Seven steps below; say “Sunday Review” to Claude to be walked through.', steps: [
+    ['Family Coach check-in, with your wife', '15 min. The ratings are the talk: habits held, pack days, one win each, agree one change. Then your daughter’s week plan: look back first, she writes 3 items. Tell Claude her level (1–4) and items done.'],
+    ['Kids’ pack review', '10 min. Photos of this week’s sheets with circled words + what was hard, easy or loved, for each child. Claude logs the words and writes next week’s pack notes for the build.'],
+    ['Sleep week and numbers', '5 min. To Claude: “sleep week” · Screen Time weekly total · how heavy the apps felt (1–5). Back: 3 lines and one change.'],
+    ['Listening ideas', '5 min. Voice Memos → keepers into the note → delete the memos. Act on one this week.'],
+    ['The Rebuild: “Sunday log”', '5 min. Send it to the Rebuild session; read the table. Pause: is next week’s program built?'],
+    ['Map next week, with Claude', '15 min. Send your Outlook week + RO1 nights. Claude drafts which day things go (fixed points, kids’ evening, Friday afternoon, training, wife, Dad, 3 priorities into Things, pack build + Thursday print, guitar ×3). You fix it; it lands in the Plan calendar.'],
+    ['Check Starts', '2 min. Anything new starting in the next two weeks?']
   ] } }
 ];
 /* v15: one-time removals (the item moves into another one) and a one-time reorder of This week. */

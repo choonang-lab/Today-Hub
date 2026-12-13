@@ -64,3 +64,4 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    GitHub backup screen).
 17. v25 (13 Dec 2026): Harmony v60 counts ears-only days toward its goal and sends `week.full` + `week.earsOnly`; the Music card shows a one-line nudge when `earsOnly >= 3`.
 18. v26 (13 Dec 2026): Sunday hour = 6 steps (~50 min): the Rebuild's "Sunday log" added before Map next week; Map next week is now drafted with Claude (Outlook week + RO1 nights → skeleton in the Plan calendar; daily plans set the times).
+19. v27 (13 Dec 2026): Sunday hour = 7 steps (~1 h): Family Coach → Kids' pack review (new) → Sleep week and numbers (own step) → Listening ideas → Rebuild Sunday log (pause point) → Map next week with Claude → Check Starts. The sunday-review skill walks it.
