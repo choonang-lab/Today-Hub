@@ -1,5 +1,7 @@
 # CLAUDE.md: Today
 
+> **Read `~/app-kit/APPS.md` first** (on the owner's Mac): how the apps connect, one session per app, the `todo.json` contract for the Today hub, privacy and token rules. Update it if this change alters how apps connect.
+
 A private daily hub PWA, built 26 Nov 2026 as v1 of the "Today hub" from the owner's 2027 goals plan.
 It holds only the life layer that no other app tracks: the two daily habits, music practice minutes,
 weekly items (kids' block, Sunday hour), the "What starts when" schedule, and the three goals with
