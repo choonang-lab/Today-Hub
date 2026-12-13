@@ -231,7 +231,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v25';
+const BUILD = 'v26';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -358,6 +358,16 @@ const EDITS = [
     ['One message to Claude', 'Screen Time weekly total · how heavy the apps felt (1–5) · “sleep week”.'],
     ['Listening ideas', '5 min. Voice Memos → keepers into the note → delete the memos. Act on one this week.'],
     ['Map next week', '10 min, in order: fixed points (RO1, trips, kids’ events) → free evening to the kids’ block → gym days, easy day after a late RO1 night → time with your wife; Dad and siblings if due → 3 priorities, each given a day in Things → prep (packing, gifts, forms).'],
+    ['Check Starts', '1 min. Anything new starting that needs a slot?']
+  ] } },
+  /* v26 (13 Dec 2026, owner asked): the Rebuild's weekly review joins the hour, before mapping, so gym days come from next week's program.
+     Map next week = the week's skeleton (what goes on which day); Claude's day plans then set the times. */
+  { key: 'v26-sunday', list: 'weekly', id: 'sunday', set: { sub: 'About 50 min, after Sunday lunch. Six steps below.', steps: [
+    ['Family Coach check-in, with your wife', '10 min together; the ratings are the talk. Habits held, pack days, one win each, then agree one change. Week plan with your daughter: look back first, then she writes 3 items.'],
+    ['One message to Claude', 'Screen Time weekly total · how heavy the apps felt (1–5) · “sleep week”.'],
+    ['Listening ideas', '5 min. Voice Memos → keepers into the note → delete the memos. Act on one this week.'],
+    ['The Rebuild: “Sunday log”', '5 min. Send it to the Rebuild session; read the table (what you did, next week’s tweak). It builds next week’s program.'],
+    ['Map next week, with Claude', '10 min. Send Claude your Outlook week + RO1 nights. Claude drafts the week: fixed points (RO1, leave, kids’ events) → kids’ free evening and Friday afternoon → gym days from the program, easy after a late RO1 → time with your wife; Dad and siblings if due → 3 priorities, each a day in Things → prep. You fix it; it lands in the Plan calendar. Day plans then set the times.'],
     ['Check Starts', '1 min. Anything new starting that needs a slot?']
   ] } }
 ];

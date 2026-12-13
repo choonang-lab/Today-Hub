@@ -63,3 +63,4 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    (`music`, `harmony`) hides and the coach line counts that app's own week. A 404 shows the setup steps (token + the app's
    GitHub backup screen).
 17. v25 (13 Dec 2026): Harmony v60 counts ears-only days toward its goal and sends `week.full` + `week.earsOnly`; the Music card shows a one-line nudge when `earsOnly >= 3`.
+18. v26 (13 Dec 2026): Sunday hour = 6 steps (~50 min): the Rebuild's "Sunday log" added before Map next week; Map next week is now drafted with Claude (Outlook week + RO1 nights → skeleton in the Plan calendar; daily plans set the times).
