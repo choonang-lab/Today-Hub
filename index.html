@@ -190,6 +190,7 @@ details.steps{margin:0 0 10px 34px}details.steps>summary{list-style:none;cursor:
 button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:10px}
 .small{font-size:14px;color:var(--muted)}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0 2px}.mmin{display:inline-block;min-width:46px;color:var(--accent-music);font-weight:700;font-size:13px}
 .coach{font-size:14px;line-height:1.4;padding:9px 12px;margin:0 0 10px;border-radius:var(--radius-sm);background:var(--warn-soft);color:var(--ink)}.coach b{color:var(--warn)}.coach.ok{background:var(--good-soft);color:var(--good);font-weight:600}
 .goal .area{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .goal .gt{font-weight:700;margin:2px 0 4px}
@@ -230,7 +231,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v23';
+const BUILD = 'v24';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -410,13 +411,12 @@ function coachLine(t, m) {
   let best = null;
   const consider = (score, text) => { if (score >= 0.5 && (!best || score > best.score)) best = { score, text }; };
   const tail = left === 1 ? 'today is the last day' : left + ' days left';
+  const behind = (name, n, aim) => { const need = aim - n; if (need > 0) consider(need / left, name + ': ' + n + ' of ' + aim + ', ' + tail + (need > left ? '. One session still counts.' : '.')); };
   D.daily.forEach((it) => {
-    if (it.kind !== 'min' || !it.target) return;
-    const n = practisedInWeek(it.id, m), need = it.target - n;
-    if (need <= 0) return;
-    const name = it.t.split(':')[0];
-    consider(need / left, name + ': ' + n + ' of ' + it.target + ', ' + tail + (need > left ? '. One session still counts.' : '.'));
+    if (it.kind !== 'min' || !it.target || (MUSIC_ROW[it.id] && srcLive(MUSIC_ROW[it.id]))) return;
+    behind(it.t.split(':')[0], practisedInWeek(it.id, m), it.target);
   });
+  [['gt', 'Guitar'], ['vh', 'Harmony']].forEach(([id, name]) => { const w = srcLive(id) && srcWeek(id, m); if (w && w.aim) behind(name, w.n, w.aim); });
   D.weekly.forEach((it) => {
     if (wr[it.id]) return;
     consider(1 / left, it.t + ': not yet, ' + tail + '.');
@@ -500,7 +500,7 @@ function vToday() {
     '<button class="' + (isY ? '' : 'on') + '" data-act="dayv" data-v="t" aria-pressed="' + !isY + '">Today</button></div></div>' +
     '<div class="logbar">Logging ' + (isY ? 'yesterday' : 'today') + ' · ' + esc(nice(L)) + '</div>';
   D.daily.forEach((it) => {
-    if (!onDay(it, L)) return;
+    if (!onDay(it, L) || (MUSIC_ROW[it.id] && srcLive(MUSIC_ROW[it.id]))) return;
     const v = rec[it.id];
     h += '<div class="row"><div class="rl">' + esc(it.t) + '</div>' + (it.sub ? '<div class="rs">' + esc(it.sub) + '</div>' : '') + '<div class="ctl">';
     if (it.kind === 'min') {
@@ -518,7 +518,7 @@ function vToday() {
   h += '</div>';
 
   h += vParenting(t);
-  h += vTraining(t) + vInvesting(t);
+  h += vTraining(t) + vMusic(t) + vInvesting(t);
 
   const wr = D.weeks[m] || {};
   h += '<div class="card"><div class="ch">This week</div><div class="cs">' + esc(short(m)) + ' – ' + esc(short(addDays(m, 6))) + '</div>' + coachLine(t, m);
@@ -589,7 +589,8 @@ function vParenting(t) {
 
 /* v19: the same read-only idea for The Rebuild (its small todo.json; the full backup is too big to read on every open)
    and Investor Coach (the todo inside its backup). Ticking stays in those apps. */
-const SRC = { rb: { key: 'th_rb', repo: 'hyrox-prep-data', path: 'todo.json' }, ic: { key: 'th_ic', repo: 'investor-coach-data', path: 'investor-coach.json' } };
+const SRC = { rb: { key: 'th_rb', repo: 'hyrox-prep-data', path: 'todo.json' }, ic: { key: 'th_ic', repo: 'investor-coach-data', path: 'investor-coach.json' },
+  gt: { key: 'th_gt', repo: 'guitar-trainer-data', path: 'todo.json' }, vh: { key: 'th_vh', repo: 'vocal-harmony-data', path: 'todo.json' } };
 const srcBusy = {};
 function srcCache(id) { try { return JSON.parse(localStorage.getItem(SRC[id].key)) || null; } catch (e) { return null; } }
 async function srcFetch(id, force) {
@@ -608,7 +609,30 @@ async function srcFetch(id, force) {
     if (tab === 'today') render();
   } catch (e) { /* offline or blocked: keep the cached list */ } finally { srcBusy[id] = false; }
 }
-function allFetch(force) { fcFetch(force); srcFetch('rb', force); srcFetch('ic', force); }
+function allFetch(force) { fcFetch(force); srcFetch('rb', force); srcFetch('ic', force); srcFetch('gt', force); srcFetch('vh', force); }
+/* v24: Guitar Trainer and Harmony send today's session and this week's count (todo.json in their private -data repos).
+   Once a source has sent anything, its manual Daily row hides and the coach line counts from the app itself. */
+const MUSIC_ROW = { music: 'gt', harmony: 'vh' };
+function srcLive(id) { const c = srcCache(id); return !!(c && c.todo); }
+function srcWeek(id, m) { const c = srcCache(id), T = c && c.todo; if (!T || !T.week) return null; return monday(T.day) === m ? T.week : { n: 0, aim: T.week.aim, days: [] }; }
+function musicPart(id, app, t, m) {
+  const c = srcCache(id); if (!c) return '';
+  const T = c.todo, w = srcWeek(id, m);
+  let h = '<div class="mhead"><span class="rl">' + app + '</span>' + (w ? '<span class="rs">' + w.n + ' of ' + w.aim + ' this week' + (w.n >= w.aim ? ' ✓' : '') + '</span>' : '') + '</div>';
+  if (!T && c.err === 404) return h + '<div class="small">Not sending yet. Add ' + SRC[id].repo + ' to your GitHub token, then fill in GitHub backup in ' + app + ' (' + (id === 'gt' ? 'More tab' : '⋯ menu') + ').</div>';
+  if (!T && c.err) return h + '<div class="small">Could not read ' + app + ' (GitHub ' + c.err + '). The token may not cover ' + SRC[id].repo + '.</div>';
+  if (!T || T.day !== t) return h + '<div class="small">Open ' + app + ' once today so it sends today&#8217;s session here.</div>';
+  const left = T.items.filter((i) => !i.done);
+  if (!left.length) return h + '<div class="small">Done for today.</div>';
+  return h + T.items.map((i) => '<div class="row"><div class="rl" style="font-weight:500' + (i.done ? ';color:var(--muted);text-decoration:line-through' : '') + '">' + (i.min ? '<span class="mmin">' + i.min + ' min</span>' : '') + esc(i.t) + '</div>' + (i.sub && !i.done ? '<div class="rs">' + esc(i.sub) + '</div>' : '') + '</div>').join('');
+}
+function vMusic(t) {
+  if (!srcCache('gt') && !srcCache('vh')) return '';
+  const m = monday(t), at = ['gt', 'vh'].map((id) => { const c = srcCache(id); return c && c.todo && c.todo.day === t ? c.todo.at : ''; }).filter(Boolean).sort().pop();
+  return '<div class="card"><div class="ch">Music</div><div class="cs">Today&#8217;s session in each app. Practise there; it ticks itself.</div>' +
+    musicPart('gt', 'Guitar Trainer', t, m) + (srcCache('gt') && srcCache('vh') ? '<div style="height:10px"></div>' : '') + musicPart('vh', 'Harmony', t, m) +
+    (at ? '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">Last sent ' + ago(at) + '.</div>' : '') + '</div>';
+}
 function roCard(title, app, c, t, body) {
   return '<div class="card"><div class="ch">' + title + '</div><div class="cs">Due now in ' + app + '. Tick them there.</div>' + body +
     '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">' + (c.err ? 'Could not refresh (GitHub ' + c.err + '). ' : '') + (c.todo && c.todo.at ? app + ' sent this ' + ago(c.todo.at) + '.' : '') + '</div></div>';

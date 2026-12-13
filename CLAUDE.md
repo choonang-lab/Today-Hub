@@ -55,3 +55,8 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
 15. v23 (13 Dec 2026): the Training and Investing cards fetch on every open while their cached list is from another day
    (or missing), so opening The Rebuild / Investor Coach and switching back shows today's list at once. Otherwise all three
    read-only cards refresh after 2 min (was 10).
+16. v24 (13 Dec 2026): a read-only **Music** card (between Training and Investing) reads `todo.json` from the private
+   `guitar-trainer-data` (Guitar Trainer v7+) and `vocal-harmony-data` (Harmony v59+) repos: today's blocks/steps with
+   minutes, and `week {n, aim, days}`. Caches `th_gt`, `th_vh`. Once a source has sent a list, its manual Daily row
+   (`music`, `harmony`) hides and the coach line counts that app's own week. A 404 shows the setup steps (token + the app's
+   GitHub backup screen).
