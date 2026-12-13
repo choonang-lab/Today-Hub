@@ -47,3 +47,8 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    Investing reads `todo` inside `investor-coach-data/investor-coach.json`. Caches `th_rb`, `th_ic` (not backed up). Each card
    only shows a list whose `day` is today; otherwise it asks to open that app once.
 13. v20 (12 Dec 2026): the Daily item 'Rebuild: today’s session logged' is removed once (REMOVES `v20-rebuild`, tombstoned in `gone`), because the Training card shows the same thing. Its past ticks stay in `D.days`.
+14. v22 (13 Dec 2026): Today as the life coach, small version. `coachLine(t, m)` puts one sentence at the top of This week
+   naming the item furthest behind (need ÷ days left incl. today, shown at ≥ 0.5; music target items and unticked weekly items),
+   or 'On track this week.' The weekly 'Biotech Gym: one lesson' item is removed once (REMOVES `v22-biogym`): Biotech Gym waits
+   for its Start on 1 Feb (one learning app at a time). The 'Start song 1' Start (`s12`) is ticked once (EDIT `v22-song1`,
+   done 2026-12-05), because song 1 began in Guitar Trainer on 5 Dec.
