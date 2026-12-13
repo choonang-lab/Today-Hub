@@ -52,3 +52,6 @@ Single-file vanilla HTML/CSS/JS (`index.html`) + `sw.js` + `manifest.json` + ico
    or 'On track this week.' The weekly 'Biotech Gym: one lesson' item is removed once (REMOVES `v22-biogym`): Biotech Gym waits
    for its Start on 1 Feb (one learning app at a time). The 'Start song 1' Start (`s12`) is ticked once (EDIT `v22-song1`,
    done 2026-12-05), because song 1 began in Guitar Trainer on 5 Dec.
+15. v23 (13 Dec 2026): the Training and Investing cards fetch on every open while their cached list is from another day
+   (or missing), so opening The Rebuild / Investor Coach and switching back shows today's list at once. Otherwise all three
+   read-only cards refresh after 2 min (was 10).

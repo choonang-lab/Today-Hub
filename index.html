@@ -230,7 +230,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v22';
+const BUILD = 'v23';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -549,7 +549,7 @@ let fcBusy = false;
 async function fcFetch(force) {
   const g = ghCfg(), c = fcCache();
   if (!g.owner || !g.token || fcBusy || !navigator.onLine) return;
-  if (!force && c && c.got && Date.now() - new Date(c.got).getTime() < 10 * 60000) return;
+  if (!force && c && c.got && Date.now() - new Date(c.got).getTime() < 2 * 60000) return;
   fcBusy = true;
   try {
     const r = await fetch('https://api.github.com/repos/' + encodeURIComponent(g.owner) + '/' + FC_REPO + '/contents/' + FC_PATH, { headers: ghHeaders(g), cache: 'no-store' });
@@ -595,7 +595,10 @@ function srcCache(id) { try { return JSON.parse(localStorage.getItem(SRC[id].key
 async function srcFetch(id, force) {
   const g = ghCfg(), c = srcCache(id), S = SRC[id];
   if (!g.owner || !g.token || srcBusy[id] || !navigator.onLine) return;
-  if (!force && c && c.got && Date.now() - new Date(c.got).getTime() < 10 * 60000) return;
+  /* v23: a list from another day (or none) is fetched on every open, so opening The Rebuild or
+     Investor Coach and coming back shows today's list at once; a current list refreshes after 2 min */
+  const stale = !c || !c.todo || c.todo.day !== todayStr();
+  if (!force && !stale && c.got && Date.now() - new Date(c.got).getTime() < 2 * 60000) return;
   srcBusy[id] = true;
   try {
     const r = await fetch('https://api.github.com/repos/' + encodeURIComponent(g.owner) + '/' + S.repo + '/contents/' + S.path, { headers: ghHeaders(g), cache: 'no-store' });
