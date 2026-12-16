@@ -231,7 +231,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v27';
+const BUILD = 'v28';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -331,7 +331,8 @@ const ADDS = [
   { v: 'v14', list: 'daily', item: { id: 'invest', t: 'Investor Coach: one call logged on the train', sub: 'The best thing you read · a pass counts · end with the minutes', kind: 'yn', days: [1, 2, 3, 4] } },
   { v: 'v14', list: 'daily', item: { id: 'harmony', t: 'Harmony: 10 min on the walks', sub: 'Ears only, between the train and the desk', kind: 'yn', days: [1, 2, 3, 4] } },
   { v: 'v14', list: 'weekly', item: { id: 'biogym', t: 'Biotech Gym: one lesson', sub: 'Weekend, about 15 minutes' } },
-  { v: 'v14', list: 'weekly', item: { id: 'fcoach', t: 'Family Coach: Sunday check-in', sub: 'Tick the week, set next week’s plan' } }
+  { v: 'v14', list: 'weekly', item: { id: 'fcoach', t: 'Family Coach: Sunday check-in', sub: 'Tick the week, set next week’s plan' } },
+  { v: 'v28', list: 'starts', item: { id: 'classics', wk: '2027-06-07', t: 'Start the investing classics: Investment Philosophies. Ask Claude for its cover page first', done: '' } }
 ];
 const EDITS = [
   { key: 'v6-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:00', sub: 'Last night · late-work nights: by 00:00' } },
