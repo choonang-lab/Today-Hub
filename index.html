@@ -231,7 +231,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v29';
+const BUILD = 'v30';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -328,7 +328,7 @@ function load() {
 const ADDS = [
   { v: 'v5', list: 'daily', item: { id: 'commute', t: 'Commute & gym: one thing at a time', sub: 'Train: read, listen or ear-train · Lifting: music only, phone away · Late train home: wind down', kind: 'yn', days: [1, 2, 3, 4] } },
   { v: 'v14', list: 'daily', item: { id: 'rebuild', t: 'Rebuild: today’s session logged', sub: 'Rehab, gym or mobility, logged in The Rebuild', kind: 'yn' } },
-  { v: 'v14', list: 'daily', item: { id: 'invest', t: 'Investor Coach: judge a new article, or do a lesson', sub: 'Check Feedly and Substack first. New idea → judge it in Decide. Nothing new → one lesson in Learn.', kind: 'yn', days: [1, 2, 3, 4] } },
+  { v: 'v14', list: 'daily', item: { id: 'invest', t: 'Investor Coach: judge a new article, or do a lesson', sub: 'Check the SSI site and Substack first. New idea → judge it in Decide. Nothing new → one lesson in Learn.', kind: 'yn', days: [1, 2, 3, 4] } },
   { v: 'v14', list: 'daily', item: { id: 'harmony', t: 'Harmony: 10 min on the walks', sub: 'Ears only, between the train and the desk', kind: 'yn', days: [1, 2, 3, 4] } },
   { v: 'v14', list: 'weekly', item: { id: 'biogym', t: 'Biotech Gym: one lesson', sub: 'Weekend, about 15 minutes' } },
   { v: 'v14', list: 'weekly', item: { id: 'fcoach', t: 'Family Coach: Sunday check-in', sub: 'Tick the week, set next week’s plan' } },
@@ -343,7 +343,7 @@ const EDITS = [
   { key: 'v12-commute', list: 'daily', id: 'commute', set: { days: [1, 2, 3, 4] } },
   { key: 'v22-song1', list: 'starts', id: 's12', set: { done: '2026-12-05' } }, // song 1 began in Guitar Trainer on 5 Dec
   { key: 'v21-prices', list: 'daily', id: 'prices', set: { days: [2, 3, 4, 5, 6] } }, // Tue–Sat: no new close on Sun/Mon mornings in Singapore
-  { key: 'v29-invest', list: 'daily', id: 'invest', set: { t: 'Investor Coach: judge a new article, or do a lesson', sub: 'Check Feedly and Substack first. New idea → judge it in Decide. Nothing new → one lesson in Learn.' } },
+  { key: 'v30-invest', list: 'daily', id: 'invest', set: { t: 'Investor Coach: judge a new article, or do a lesson', sub: 'Check the SSI site and Substack first. New idea → judge it in Decide. Nothing new → one lesson in Learn.' } },
   { key: 'v7-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30' } },
   { key: 'v14-music', list: 'daily', id: 'music', set: { t: 'Guitar Trainer: 10 min', sub: 'Aim: 3 times a week' } },
   { key: 'v14-sunday', list: 'weekly', id: 'sunday', set: { sub: 'To Claude: Rebuild logs, Screen Time weekly total, how heavy the apps felt 1–5 · listening ideas (act on one) · map next week: RO1, kids’ block, gym, 3 priorities in Things · check Starts' } },
