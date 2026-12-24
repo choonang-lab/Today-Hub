@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ECEEEA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111514" media="(prefers-color-scheme: dark)">
+<script id="theme-boot">(function(){try{var t=localStorage.getItem('th_look');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Archivo for screen titles only; loads without blocking, falls back to Helvetica Neue offline -->
@@ -139,14 +140,17 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--font-body);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 body{padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
 button,select,input,textarea{font:inherit;color:inherit}
-main{max-width:var(--content-max);margin:0 auto;padding:12px var(--space-4) var(--space-6)}
+main{max-width:var(--content-max);margin:0 auto;padding:var(--space-4) var(--space-4) var(--space-6)}
 .hero{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);padding:var(--space-2) 2px var(--space-3)}
 .hero>.mm{align-self:stretch}
 .eyebrow{font-size:13px;color:var(--muted);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .title{font-family:var(--font-display);font-size:28px;font-weight:800;margin:0;line-height:1.15}
 .mm{margin-top:var(--space-3);padding:12px 14px 12px 16px;border-radius:14px;background:var(--accent-soft);border-left:4px solid var(--accent);color:var(--ink);font-size:18px;font-weight:650;line-height:1.35;cursor:pointer}
 .mm .mmh{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
-.pill{display:inline-block;margin-top:var(--space-2);padding:4px 12px;border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;border:0;cursor:pointer}
+.pill{display:inline-block;margin-top:var(--space-2);padding:4px 12px;border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;border:0;cursor:pointer;position:relative}
+/* small things to look at, full-size things to tap */
+.pill::after,.box[data-act]::after,.ct[data-act]::after{content:"";position:absolute;inset:-9px 0}
+.pill::after{inset:-8px}.box[data-act],.ct[data-act]{position:relative}.box[data-act]::after{inset:-11px -8px -11px -11px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-4);margin:var(--space-3) 0}
 .ch{font-weight:800;font-size:17px;line-height:1.3;margin-bottom:2px}
 .cs{font-size:13px;color:var(--muted);margin-bottom:8px}
@@ -162,13 +166,13 @@ details.steps{margin:0 0 10px 34px}details.steps>summary{list-style:none;cursor:
 .seg.on.acc{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sw{display:inline-flex;flex:none;background:var(--chip);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:3px}
-.sw button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;min-height:calc(var(--tap-min) - 8px);padding:0 12px;border-radius:9px;cursor:pointer}
+.sw button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;min-height:var(--tap-min);padding:0 12px;border-radius:9px;cursor:pointer}
 .sw button.on{background:var(--accent);color:var(--on-accent)}
 .logbar{margin:10px calc(-1 * var(--space-4)) 0;padding:8px var(--space-4);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .logbar + .row{border-top:0}
 .card.yday{border-color:var(--accent)}
 .card.yday .logbar{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-.chipb{min-height:38px;padding:8px 14px;border-radius:var(--radius-pill);border:1px solid var(--line-strong);background:var(--chip);cursor:pointer;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.chipb{min-height:var(--tap-min);padding:8px 14px;border-radius:var(--radius-pill);border:1px solid var(--line-strong);background:var(--chip);cursor:pointer;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .chipb.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .dots{display:flex;gap:5px;align-items:center;margin-top:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .d{width:var(--dot-size);height:var(--dot-size);border-radius:50%;background:var(--dot);flex:none}
@@ -211,7 +215,8 @@ textarea{min-height:74px;resize:vertical}
 .build{text-align:center;font-size:13px;color:var(--muted);margin:var(--space-6) 0 6px;font-variant-numeric:tabular-nums}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav .in{display:flex;max-width:var(--content-max);width:100%}
-nav button{flex:1;min-height:var(--tap-min);background:none;border:0;padding:8px 4px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:10px}
+nav button{flex:1;min-width:0;min-height:var(--tap-min);background:none;border:0;padding:5px 0 4px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--accent);background:var(--accent-soft)}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:var(--radius-pill);font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.18);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px)}
 #toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
@@ -221,17 +226,17 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 <body>
 <main id="app"></main>
 <nav><div class="in">
-  <button data-tab="today">Today</button>
-  <button data-tab="starts">Starts</button>
-  <button data-tab="goals">Goals</button>
-  <button data-tab="more">More</button>
+  <button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</button>
+  <button data-tab="starts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>Starts</button>
+  <button data-tab="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>Goals</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
 </div></nav>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v30';
+const BUILD = 'v31';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -240,7 +245,7 @@ const pd = (s) => { const p = s.split('-').map(Number); return new Date(p[0], p[
 const todayStr = () => ds(new Date());
 const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ds(d); };
 const monday = (s) => { const d = pd(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ds(d); };
-const nice = (s) => pd(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const nice = (s) => pd(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
 const short = (s) => pd(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const uid = () => Math.random().toString(36).slice(2, 9);
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -478,7 +483,7 @@ function mmLine() {
 /* ---------- Views ---------- */
 let tab = localStorage.getItem(TABKEY) || 'today';
 function render() {
-  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  document.querySelectorAll('nav button').forEach((b) => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const v = { today: vToday, starts: vStarts, goals: vGoals, more: vMore }[tab] || vToday;
   $('#app').innerHTML = v();
 }
@@ -774,17 +779,32 @@ function vMore() {
     '<div class="rs" style="margin-top:8px">' + (D.lines || []).length + ' of your lines' + (D.mm.on ? ' + ' + mmLines().length + ' time lines' : '') + ' in rotation.</div></div>';
   h += '<div class="card"><div class="ch">Goals doc link</div><div class="small">Paste the link to your goals doc to open it from the Goals tab. It stays on this phone.</div>' +
     '<input type="url" id="docurl" placeholder="https://…" value="' + esc(D.docUrl) + '"><div class="actions"><button class="btn" data-act="docsave">Save link</button></div></div>';
-  h += '<div class="card"><div class="ch">Backup</div><div class="small">Your entries live only on this phone. Deleting the home-screen icon deletes them. ' + (lb ? 'Last backup: ' + esc(nice(lb.at.slice(0, 10))) + ' (' + (lb.how === 'github' ? 'GitHub' : 'file') + ').' : 'No backup yet.') + '</div>' +
-    '<div class="actions"><button class="btn" data-act="savefile">Save backup file</button><label class="btn ghost">Restore from file<input type="file" accept="application/json,.json" data-act="restorefile" hidden></label></div>' +
-    '<div class="rs" style="margin-top:8px">Restore merges: what is on this phone is kept, missing entries are added.</div></div>';
-  h += '<div class="card"><div class="ch">Automatic backup to GitHub</div><div class="small">Saves to a <b>private</b> repo a few seconds after each change. Use a fine-grained token limited to that one repo, with Contents: read and write.</div>' +
-    '<label class="field">GitHub owner<input type="text" autocapitalize="off" autocorrect="off" data-gh="owner" value="' + esc(g.owner || '') + '"></label>' +
-    '<label class="field">Private repo<input type="text" autocapitalize="off" autocorrect="off" data-gh="repo" value="' + esc(g.repo || '') + '" placeholder="today-hub-data"></label>' +
-    '<label class="field">File path<input type="text" autocapitalize="off" autocorrect="off" data-gh="path" value="' + esc(g.path || 'today-hub.json') + '"></label>' +
-    '<label class="field">Token (stays on this phone, never in backup files)<input type="password" autocomplete="off" data-gh="token" value="' + esc(g.token || '') + '"></label>' +
-    '<div class="actions"><button class="btn" data-act="ghsave">Save and back up now</button><button class="btn ghost" data-act="ghpull">Restore from GitHub</button>' + (g.token ? '<button class="btn ghost" data-act="ghclear">Forget token</button>' : '') + '</div>' +
-    '<div class="rs" style="margin-top:8px" id="syncline">' + syncLine() + '</div></div>';
+  const fld = (k, l, v, ph, x) => '<label class="field">' + l + '<input type="' + (x || 'text') + '" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-gh="' + k + '" value="' + esc(v || '') + '" placeholder="' + (ph || '') + '"></label>';
+  h += '<div class="card"><div class="ch">GitHub backup</div><div class="cs">Backs up by itself to your private repo, a few seconds after each change.</div>' +
+    '<div class="small" id="syncline">' + syncLine() + '</div>' +
+    fld('owner', 'GitHub account', g.owner) + fld('repo', 'Private repo', g.repo, 'today-hub-data') +
+    (g.path && g.path !== 'today-hub.json' ? fld('path', 'File path', g.path) : '') + fld('token', 'Token', g.token, 'github_pat_…', 'password') +
+    '<div class="actions"><button class="btn" data-act="ghsave">Save and back up</button><button class="btn ghost" data-act="ghpull">Restore from GitHub</button>' + (g.token ? '<button class="btn ghost" data-act="ghclear">Forget token</button>' : '') + '</div>' +
+    '<div class="rs" style="margin-top:10px">Use a private repo only. The token stays on this phone and is never in a backup.</div></div>';
+  h += '<div class="card"><div class="ch">Backup file</div><div class="cs">A second copy you keep yourself. Restoring keeps what is here and adds what is missing.</div>' +
+    '<div class="actions"><button class="btn ghost" data-act="savefile">Save backup file</button><label class="btn ghost">Restore from file<input type="file" accept="application/json,.json" data-act="restorefile" hidden></label></div>' +
+    '<div class="rs" style="margin-top:10px">' + (lb ? 'Last backup: ' + esc(nice(lb.at.slice(0, 10))) + ' (' + (lb.how === 'github' ? 'GitHub' : 'file') + ').' : 'No backup yet.') + ' Deleting the home-screen icon deletes this app’s data.</div></div>';
+  const lk = document.documentElement.getAttribute('data-theme') || 'auto';
+  h += '<div class="card"><div class="ch">Theme</div><div class="ctl">' + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map((x) => '<button class="seg acc' + (lk === x[0] ? ' on' : '') + '" aria-pressed="' + (lk === x[0]) + '" data-act="look" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div></div>';
   return h + '<div class="build">Today · build <span title="build">' + BUILD + '</span></div>';
+}
+
+/* Auto / Light / Dark: kept on this phone only, never in a backup. The status bar follows. */
+function setLook(v) {
+  const el = document.documentElement;
+  try { if (v === 'auto') localStorage.removeItem('th_look'); else localStorage.setItem('th_look', v); } catch (e) {}
+  if (v === 'auto') el.removeAttribute('data-theme'); else el.setAttribute('data-theme', v);
+  lookBar();
+}
+function lookBar() {
+  const v = document.documentElement.getAttribute('data-theme'), ms = [...document.querySelectorAll('meta[name="theme-color"]')];
+  ms.forEach((m) => { m.dataset.own = m.dataset.own || m.content; });
+  ms.forEach((m) => { m.content = v ? ms[v === 'dark' ? 1 : 0].dataset.own : m.dataset.own; });
 }
 
 /* ---------- Actions ---------- */
@@ -843,6 +863,7 @@ document.addEventListener('click', async (e) => {
     moving.forEach((s) => { s.wk = addDays(s.wk, 7); }); save(); render(); toast('Pushed back a week'); return;
   }
   if (a === 'showdone') { showDone = !showDone; render(); return; }
+  if (a === 'look') { setLook(el.dataset.v); render(); return; }
   if (a === 'theme') { const w = ask('Your word for the year', D.theme); if (w === null) return; D.theme = w; save(); render(); return; }
   if (a === 'gedit') {
     const g = findIn('goals', id); if (!g) return;
@@ -1001,6 +1022,7 @@ function mergeIn(inc, quiet) {
 }
 
 /* ---------- Start ---------- */
+lookBar();
 render();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); allFetch(); } });
 setTimeout(() => allFetch(true), 800);
