@@ -671,7 +671,7 @@ function vConversation(t) {
   let body;
   if (!w && c.err) body = '<div class="small">' + (c.err === 404 ? 'Not sending yet. Add ' + SRC.cc.repo + ' to your GitHub token, then fill in GitHub backup in Conversation Coach (More tab).' : 'Could not read Conversation Coach (GitHub ' + c.err + '). The token may not cover ' + SRC.cc.repo + '.') + '</div>';
   else if (!w) body = '<div class="small">Open Conversation Coach once so it sends its count here.</div>';
-  else { const need = w.aim - w.n; body = '<div class="small">' + (need <= 0 ? 'Done for this week.' : need + (w.n ? ' more' : '') + ' to do by Sunday, about 15 min each.') + '</div>'; }
+  else { const need = w.aim - w.n; body = '<div class="small">' + (need <= 0 ? 'Done for this week.' : need + (w.n ? ' more' : '') + ' to do by Sunday, about 15 min' + (need > 1 ? ' each.' : '.')) + '</div>'; }
   return '<div class="card"><div class="ch">Conversation</div><div class="cs">Practise in Conversation Coach. It counts itself.</div>' +
     '<div class="mhead"><span class="rl">Practices</span>' + (w ? '<span class="rs">' + w.n + ' of ' + w.aim + ' this week' + (w.n >= w.aim ? ' ✓' : '') + '</span>' : '') + '</div>' + body +
     (T && T.at ? '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">' + (c.err ? 'Could not refresh (GitHub ' + c.err + '). ' : '') + 'Last sent ' + ago(T.at) + '.</div>' : '') + '</div>';
