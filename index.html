@@ -236,7 +236,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v33';
+const BUILD = 'v34';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -329,7 +329,8 @@ function load() {
 }
 /* One-time changes shipped with a release. Each runs once per phone, keyed in D.seeded.
    ADDS (v5+): add an item unless the owner deleted it (gone tombstone).
-   EDITS (v6+): reword an existing item once; later rewording on the phone is kept. */
+   EDITS (v6+): reword an existing item once; later rewording on the phone is kept.
+   from (v34, ADDS and REMOVES): wait until that date. after (ADDS): place it below that item. */
 const ADDS = [
   { v: 'v5', list: 'daily', item: { id: 'commute', t: 'Commute & gym: one thing at a time', sub: 'Train: read, listen or ear-train · Lifting: music only, phone away · Late train home: wind down', kind: 'yn', days: [1, 2, 3, 4] } },
   { v: 'v14', list: 'daily', item: { id: 'rebuild', t: 'Rebuild: today’s session logged', sub: 'Rehab, gym or mobility, logged in The Rebuild', kind: 'yn' } },
@@ -337,6 +338,7 @@ const ADDS = [
   { v: 'v14', list: 'daily', item: { id: 'harmony', t: 'Harmony: 10 min on the walks', sub: 'Ears only, between the train and the desk', kind: 'yn', days: [1, 2, 3, 4] } },
   { v: 'v14', list: 'weekly', item: { id: 'biogym', t: 'Biotech Gym: one lesson', sub: 'Weekend, about 15 minutes' } },
   { v: 'v14', list: 'weekly', item: { id: 'fcoach', t: 'Family Coach: Sunday check-in', sub: 'Tick the week, set next week’s plan' } },
+  { v: 'v34', from: '2027-01-04', after: 'phone', list: 'daily', item: { id: 'attention', t: 'Full attention: phone away, one more question', sub: 'Family meals first: phone out of sight', kind: 'yn' } },
   { v: 'v28', list: 'starts', item: { id: 'classics', wk: '2027-06-07', t: 'Start the investing classics: Investment Philosophies. Ask Claude for its cover page first', done: '' } }
 ];
 const EDITS = [
@@ -350,6 +352,10 @@ const EDITS = [
   { key: 'v33-review', list: 'starts', id: 's4', set: { done: '2026-12-25' } }, // v33: closed early at the year-end review
   { key: 'v33-taper', list: 'starts', id: 's7', set: { done: '2026-12-12' } }, // decided 12 Dec: keep the coach app
   { key: 'v33-goals', list: 'starts', id: 's8', set: { done: '2026-12-25' } },
+  /* v34: the final 2027 goals. Generic wording here (public repo); reword on the phone with Edit. */
+  { key: 'v34-g1', list: 'goals', id: 'g1', set: { area: 'Family', t: 'By December: one child plans their own week and has settled into school, the other learns steadily and reads Chinese with confidence. Time for just the two of us, once a fortnight.', small: 'One phone-free hour with the kids a week' } },
+  { key: 'v34-g2', list: 'goals', id: 'g2', set: { area: 'Health', t: 'By December: a 10-second free-standing handstand and one strict bar muscle-up, with no flare-up. Race in November only if the physio clears it in April.', small: 'The daily 20-minute floor' } },
+  { key: 'v34-g3', list: 'goals', id: 'g3', set: { area: 'People', t: 'I listen well and make time for people.', small: 'One phone call or coffee, with my full attention' } },
   { key: 'v21-prices', list: 'daily', id: 'prices', set: { days: [2, 3, 4, 5, 6] } }, // Tue–Sat: no new close on Sun/Mon mornings in Singapore
   { key: 'v30-invest', list: 'daily', id: 'invest', set: { t: 'Investor Coach: judge a new article, or do a lesson', sub: 'Check the SSI site and Substack first. New idea → judge it in Decide. Nothing new → one lesson in Learn.' } },
   { key: 'v7-phone', list: 'daily', id: 'phone', set: { t: 'Phone off the bed, lights out by 23:30', sub: 'Last night · late-work nights: by 00:30' } },
@@ -392,7 +398,8 @@ const EDITS = [
   ] } }
 ];
 /* v15: one-time removals (the item moves into another one) and a one-time reorder of This week. */
-const REMOVES = [{ key: 'v15-fcoach', list: 'weekly', id: 'fcoach' },
+const REMOVES = [{ key: 'v34-prices', from: '2027-01-04', list: 'daily', id: 'prices' }, // now a habit; 'attention' takes its place
+  { key: 'v15-fcoach', list: 'weekly', id: 'fcoach' },
   { key: 'v20-rebuild', list: 'daily', id: 'rebuild' },
   { key: 'v22-biogym', list: 'weekly', id: 'biogym' }]; // v22: Biotech Gym waits for its Start (1 Feb); one learning app at a time // v20: the Training card shows The Rebuild's session; past ticks stay in D.days
 const ORDERS = [{ key: 'v15-order', list: 'weekly', ids: ['kids', 'biogym', 'sunday'] }];
@@ -407,12 +414,15 @@ function applyAdds() {
   });
   ADDS.forEach((a) => {
     const id = a.item.id;
-    if (D.seeded[id]) return;
-    if (!D.gone[id] && !D[a.list].some((x) => x.id === id)) D[a.list].push(Object.assign({}, a.item));
+    if (D.seeded[id] || (a.from && todayStr() < a.from)) return;
+    if (!D.gone[id] && !D[a.list].some((x) => x.id === id)) {
+      const at = a.after ? D[a.list].findIndex((x) => x.id === a.after) : -1;
+      D[a.list].splice(at < 0 ? D[a.list].length : at + 1, 0, Object.assign({}, a.item));
+    }
     D.seeded[id] = todayStr(); changed = true;
   });
   REMOVES.forEach((r) => {
-    if (D.seeded[r.key]) return;
+    if (D.seeded[r.key] || (r.from && todayStr() < r.from)) return;
     D[r.list] = (D[r.list] || []).filter((x) => x.id !== r.id);
     D.gone[r.id] = todayStr(); D.seeded[r.key] = todayStr(); changed = true;
   });
@@ -422,6 +432,11 @@ function applyAdds() {
     D[o.list] = (D[o.list] || []).slice().sort((a, b) => rank(a) - rank(b));
     D.seeded[o.key] = todayStr(); changed = true;
   });
+  if (!D.seeded['v34-checkin']) { // the last check-in moves off a travel day
+    const i = D.checkins.indexOf('2027-12-18');
+    if (i >= 0) D.checkins[i] = '2027-12-04';
+    D.seeded['v34-checkin'] = todayStr(); changed = true;
+  }
   if (changed) persist();
 }
 let D = load();
@@ -1041,7 +1056,7 @@ function mergeIn(inc, quiet) {
 /* ---------- Start ---------- */
 lookBar();
 render();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); allFetch(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { applyAdds(); render(); allFetch(); } });
 setTimeout(() => allFetch(true), 800);
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
