@@ -236,7 +236,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v34';
+const BUILD = 'v35';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -403,6 +403,8 @@ const REMOVES = [{ key: 'v34-prices', from: '2027-01-04', list: 'daily', id: 'pr
   { key: 'v20-rebuild', list: 'daily', id: 'rebuild' },
   { key: 'v22-biogym', list: 'weekly', id: 'biogym' }]; // v22: Biotech Gym waits for its Start (1 Feb); one learning app at a time // v20: the Training card shows The Rebuild's session; past ticks stay in D.days
 const ORDERS = [{ key: 'v15-order', list: 'weekly', ids: ['kids', 'biogym', 'sunday'] }];
+/* LINES (v35+): add one rotating line at the end of the owner's own list, once. */
+const LINES = [{ key: 'v35-smallstep', t: 'First small step before more research.' }];
 function applyAdds() {
   D.seeded = D.seeded || {};
   let changed = false;
@@ -431,6 +433,12 @@ function applyAdds() {
     const rank = (x) => { const i = o.ids.indexOf(x.id); return i < 0 ? 99 : i; };
     D[o.list] = (D[o.list] || []).slice().sort((a, b) => rank(a) - rank(b));
     D.seeded[o.key] = todayStr(); changed = true;
+  });
+  LINES.forEach((l) => {
+    if (D.seeded[l.key]) return;
+    D.lines = D.lines || [];
+    if (D.lines.indexOf(l.t) < 0) D.lines.push(l.t);
+    D.seeded[l.key] = todayStr(); changed = true;
   });
   if (!D.seeded['v34-checkin']) { // the last check-in moves off a travel day
     const i = D.checkins.indexOf('2027-12-18');
