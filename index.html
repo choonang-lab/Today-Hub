@@ -236,7 +236,7 @@ nav button.on{color:var(--accent);background:var(--accent-soft)}
 'use strict';
 /* Today: a private daily hub. Public repo: no names, logs or personal data in this file.
    Everything here is a generic default; the owner edits the wording on the phone. */
-const BUILD = 'v35';
+const BUILD = 'v36';
 const KEY = 'th_data', GHKEY = 'th_gh', DIRTY = 'th_dirty', TABKEY = 'th_tab';
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -690,7 +690,8 @@ function vMusic(t) {
     (at ? '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">Last sent ' + ago(at) + '.</div>' : '') + '</div>';
 }
 /* v32: Conversation Coach, a weekly count only. Practice is twice a week, so an old list still counts for its week
-   (srcWeek) and the card never asks for the app to be opened daily. */
+   (srcWeek) and the card never asks for the app to be opened daily.
+   v36: one row for the daily three lines, done today or not. A list from another day means not done yet. No count, no streak, not in the coach line. */
 function vConversation(t) {
   const c = srcCache('cc'); if (!c) return '';
   const T = c.todo, w = srcWeek('cc', monday(t));
@@ -698,7 +699,9 @@ function vConversation(t) {
   if (!w && c.err) body = '<div class="small">' + (c.err === 404 ? 'Not sending yet. Add ' + SRC.cc.repo + ' to your GitHub token, then fill in GitHub backup in Conversation Coach (More tab).' : 'Could not read Conversation Coach (GitHub ' + c.err + '). The token may not cover ' + SRC.cc.repo + '.') + '</div>';
   else if (!w) body = '<div class="small">Open Conversation Coach once so it sends its count here.</div>';
   else { const need = w.aim - w.n; body = '<div class="small">' + (need <= 0 ? 'Done for this week.' : need + (w.n ? ' more' : '') + ' to do by Sunday, about 15 min' + (need > 1 ? ' each.' : '.')) + '</div>'; }
+  const wit = T && T.items && T.items.find((i) => i.id === 'wit'), witDone = !!wit && T.day === t && wit.done;
   return '<div class="card"><div class="ch">Conversation</div><div class="cs">Practise in Conversation Coach. It counts itself.</div>' +
+    (wit ? '<div class="mhead"><span class="rl">' + esc(wit.t) + '</span><span class="rs">' + (witDone ? 'Done today ✓' : 'Today, ' + (wit.min || 5) + ' min') + '</span></div><div style="height:10px"></div>' : '') +
     '<div class="mhead"><span class="rl">Practices</span>' + (w ? '<span class="rs">' + w.n + ' of ' + w.aim + ' this week' + (w.n >= w.aim ? ' ✓' : '') + '</span>' : '') + '</div>' + body +
     (T && T.at ? '<div class="rs" style="padding-top:8px;border-top:1px solid var(--line);margin-top:8px">' + (c.err ? 'Could not refresh (GitHub ' + c.err + '). ' : '') + 'Last sent ' + ago(T.at) + '.</div>' : '') + '</div>';
 }
